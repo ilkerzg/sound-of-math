@@ -705,36 +705,85 @@ defs.(SynthDef(\fxParking, { |seed=1, hz=1216, gap=0.594, ratio=0.776|
 }));
 add.("foley-parking-sensor","Parking Sensor","Street",\fxParking,[\hz,1216, \gap,0.594, \ratio,0.776]);
 
-defs.(SynthDef(\fxRailHorn, { |seed=1, speed=37, range=11, at=1.93|
-    var pair, out, tail, tap, env;
-    var x, distance, radial, ratio, blast, horns, track, wheels, pan;
+defs.(SynthDef(\fxRailHorn, { |seed=1, speed=29, range=12, at=2.11|
+    var time, beta, q, lag, x, d, close, side, gain, fwd, delay, env, pressure, turbulence;
+    var bells, breath, horn, direct, earth, echo, field, rail, engine, under, pass, axles, joints;
+    var hiss, roar, whine, wheels, pair, bus, endGate;
     RandSeed.ir(1,seed);
-    tap = { |tr,a,d| Decay2.ar(tr,a,d) };
     env = { |v,t,c| EnvGen.ar(Env(v,t,c)) };
-    x = Line.ar(0,4.3,4.3)-at;
-    distance = ((x*speed).squared+range.squared).sqrt;
-    radial = speed.squared*x/distance;
-    ratio = 343/(343+radial);
-    pan = (x*speed/distance)*0.8;
-    blast = env.([0,0.71,0.7,0,0,1,1,0],[0.091,0.52,0.116,0.196,0.114,1.4,0.19],[-3,0,-1,0,-3,0,-1]);
-    horns = Mix.fill(4,{|i|
-        var f=[246.9,311.1,370,415.3][i]*ratio*LFNoise2.ar(27,0.0016,1);
-        var reed=Pulse.ar(f,0.274+LFNoise2.ar(36,0.025),0.23);
-        (BPF.ar(reed,820,1.25)+SinOsc.ar(f,0,0.116))*LFNoise2.ar(23,0.054,1)
+    speed = speed.clip(12,60);
+    range = range.clip(4,40);
+    at = at.clip(1.5,2.7);
+    time = Line.ar(0,4.7,4.7);
+    beta = speed/343;
+    q = time-at+(range/343);
+    lag = (((q*beta).squared+((1-beta.squared)*(range/343).squared)).sqrt-(q*beta.squared))/(1-beta.squared);
+    delay = lag.clip(0.001,0.64);
+    x = (q-lag)*speed;
+    d = (x.squared+range.squared).sqrt;
+    side = x/d;
+    close = range/d;
+    gain = close.sqrt;
+    fwd = (0.83-(0.21*side));
+    pressure = env.([0,0,0.73,0.87,0.89,0,0,0.54,0.989,1,0.93,0],[0.028,0.021,0.075,0.427,0.058,0.276,0.021,0.077,0.97,0.367,0.077],[0,-1,-3,0,1,0,0,-3,0,-1,2]);
+    turbulence = LFNoise2.ar(51,0.0037,1) + LFNoise2.ar(7,0.0034);
+    bells = Mix.fill(5,{ |i|
+        var tune, weight, partials, p, flutter, f, puffs, tone, valve;
+        tune = [309.7,375.2,415.1,495.3,625.7][i];
+        weight = [0.84,1,0.91,0.85,0.67][i];
+        partials = [
+            [1.14,0.98,0.81,0.51,0.47,0.13,0.18,0.09],
+            [1.23,1,0.95,0.51,0.23,0.17,0.18,0.09],
+            [0.95,1,0.66,0.35,0.25,0.16,0.11,0.05],
+            [0.87,0.91,0.82,0.24,0.19,0.16,0.11,0.08],
+            [0.69,0.74,0.34,0.17,0.13,0.09,0.06,0.05]
+        ][i];
+        p = DelayN.ar(pressure,0.072,[0.011,0.003,0.044,0.024,0.061][i]);
+        flutter = LFNoise2.ar(16,0.004,1)*LFNoise2.ar(118,0.0051,1);
+        f = tune*turbulence*flutter*(1-((1-p).squared*0.071));
+        puffs = LFNoise2.ar(25,0.19,1)*LFNoise2.ar(81,0.049,1);
+        valve = SinOsc.ar(f,0,0.118) + LFNoise2.ar(490,0.068);
+        tone = Mix.fill(8,{|h|
+            var n=h+1;
+            SinOsc.ar(f*n,(valve*n)+Rand(0,6.283),partials[h]*LFNoise2.ar(10,0.126,1))
+        });
+        (tone*0.161).tanh*p.pow(1.24)*weight*puffs
     });
-    track = ((range/distance).pow(0.71));
-    wheels = BPF.ar(PinkNoise.ar,307,1.64)+BPF.ar(WhiteNoise.ar,1670,1.5,0.25);
-    wheels = wheels*(0.27+tap.(Impulse.ar(6.9),0.001,0.11))*env.([0,1,1,0],[1.56,1.04,1.39],[3,0,-3]);
-    pair = Pan2.ar(LPF.ar(horns,1320+(track*3600))*blast*track,pan);
-    pair = pair+Pan2.ar(wheels*0.57,pan*0.48)+FreeVerb2.ar(pair[0],pair[1],1,0.89,0.58,0.33);
-    out = LeakDC.ar(pair);
-    tail = LPF.ar(out.reverse,6600);
-    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
-        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.165);
-    out = HPF.ar(out,32) * 0.54;
-    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[4.24,0.086],[0,-4]),doneAction:2) * 0.88);
+    breath = (BPF.ar(WhiteNoise.ar,1570,1.6)*0.142)+(BPF.ar(PinkNoise.ar,743,0.7)*0.31);
+    horn = HPF.ar((bells+(breath*pressure.sqrt)).softclip,174);
+    direct = DelayC.ar(horn,0.65,delay);
+    earth = DelayC.ar(horn,0.65,delay+(0.0014*close));
+    direct = LPF.ar(direct+(earth*0.41),1130+(close*5690))*gain*fwd;
+    echo = DelayC.ar(horn,0.65,(delay*0.64)+[0.149,0.174])*0.111;
+    field = FreeVerb2.ar(direct+echo[1],direct+echo[0],1,0.7,0.48);
+    bus = Pan2.ar(direct,side*0.73)+(LPF.ar(echo,2060)*gain)+(field*0.48);
+    pass = env.([0,0.212,0.31,0.78,1,0.76,0],[0.195,1.22,0.75,0.473,1.24,0.62],[-2,2,-1,1,-1,-4]);
+    under = (x-6)/((x-6).squared+range.squared).sqrt;
+    engine = (SinOsc.ar(102*(1-(under*beta)),0,0.065)+Saw.ar(50*(1-(under*beta)),0.043));
+    engine = engine*LFNoise2.ar(19,0.157,1);
+    rail = Mix.fill(2,{|i|BPF.ar(BrownNoise.ar,92+(51*i),0.76,0.217)});
+    roar = BPF.ar(PinkNoise.ar(1!2),342,1.32)*0.659 + (HPF.ar(PinkNoise.ar(1!2),1769)*0.154);
+    hiss = BPF.ar(WhiteNoise.ar(1!2),1420+(2380*close),1.26)*0.106;
+    whine = BPF.ar(WhiteNoise.ar,792*LFNoise2.ar(4,0.027,1),0.028)*0.53;
+    axles = Mix.fill(6,{ |i|
+        var tr, pos, gap, third;
+        pos = [0,12.9,22.8,34.7,41.1,53][i];
+        gap = [1.87,1.87,2.46,2.46,2.46,2.46][i]/speed;
+        tr = DelayN.ar(Impulse.ar(0),4.65,(at+0.045+(pos/speed)+Rand(0.001,0.008)).min(4.64));
+        third = if(i<2,{DelayN.ar(tr,0.4,gap*2,0.83)},{DC.ar(0)});
+        (tr+DelayN.ar(tr,0.22,gap,Rand(0.71,1))+third)*[0.34,0.63,0.9,0.71,0.85,0.58][i]
+    });
+    joints = Mix(Ringz.ar(axles,[85,154,294,423,811,1903],[0.226,0.17,0.12,0.076,0.049,0.036],[0.076,0.113,0.089,0.123,0.086,0.035]));
+    joints = joints+(BPF.ar(WhiteNoise.ar,1750,1.57)*Decay2.ar(axles,0.0026,0.113)*0.304);
+    joints = joints+(DelayC.ar(joints,0.08,0.029)*0.229);
+    wheels = Pan2.ar(engine+rail+whine,under*0.69)+(roar*0.78)+(hiss*(0.36+(0.78*close)))+Pan2.ar(joints,0.18,0.8);
+    wheels = wheels+(BPF.ar(WhiteNoise.ar(1!2),2670*LFNoise2.ar(6,0.031,1),0.012)*0.89*env.([0,0,1,0.43,0.91,0],[2.48,0.27,0.16,0.38,0.73],[0,0,1,1,-2]));
+    pair = bus+(wheels*pass*0.97);
+    endGate = env.([0,1,1,0],[0.03,3.85,0.69],[-1,0,-4]);
+    Out.ar(0,HPF.ar(LeakDC.ar(pair),34).tanh*endGate*0.82);
+    Line.kr(0,1,4.66,doneAction:2);
 }));
-add.("foley-train-horn","Passing Train Horn","Street",\fxRailHorn,[\speed,37, \range,11, \at,1.93]);
+add.("foley-train-horn","Passing Train Horn","Street",\fxRailHorn,[\speed,29, \range,12, \at,2.11]);
 
 defs.(SynthDef(\fxCoinSpin, { |seed=1, rate=5.35, span=2.19, rim=5119|
     var pair, out, tail, hit, tap, bell, env;

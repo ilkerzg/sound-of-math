@@ -69,7 +69,7 @@ const previewTrimDb = {
   fxReferee: -9,
   fxKettle: -7,
   fxParking: -12,
-  fxRailHorn: -4,
+  fxRailHorn: -6,
   fxMatrix: -4,
   fxBikeBell: -4,
   fxDesk: -2,

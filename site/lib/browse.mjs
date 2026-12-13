@@ -34,7 +34,7 @@ const synonyms = {
   fxBikeBell: 'props bike cycle handlebar ring ding ding',
   fxHub: 'props bike hub bicycle ratchet cog cycling coasting',
   fxParking: 'props car reverse reversing proximity beep distance alert',
-  fxRailHorn: 'props railway locomotive doppler train crossing flyby rail whistle',
+  fxRailHorn: 'props railway locomotive doppler train crossing flyby rail whistle freight air horn passby',
   fxCoinSpin: 'props money coin metal spin wobble falling change dropping',
   fxCuckoo: 'props bird call chime clock wooden clockwork',
   fxReferee: 'props sports football soccer game foul whistle stadium',

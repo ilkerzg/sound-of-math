@@ -122,7 +122,7 @@ Each name links to the 24-bit stereo WAV. [Browse by sound and equation](https:/
 - [Bicycle Bell](site/public/sounds/foley-bicycle-bell.wav) (2.03 s)
 - [Bicycle Freewheel](site/public/sounds/foley-freewheel.wav) (3.37 s)
 - [Parking Sensor](site/public/sounds/foley-parking-sensor.wav) (3.26 s)
-- [Passing Train Horn](site/public/sounds/foley-train-horn.wav) (4.35 s)
+- [Passing Train Horn](site/public/sounds/foley-train-horn.wav) (4.41 s)
 
 **Sports**
 

@@ -102,7 +102,7 @@ const voices = {
       'Passing horn',
       T`f'=f\frac{343}{343+v_r}`,
       T`v_r=\frac{${p.speed}^2\tau}{\sqrt{(${p.speed}\tau)^2+${p.range}^2}}`,
-      `Four horn pitches bend together. Time τ is measured from the closest pass at ${p.at} s. The track passes ${p.range} m away.`,
+      `Each of five bells has eight partials. The sound travel time changes as the horn passes ${p.range} m away. Here τ is emission time relative to the closest point. Its sound reaches the listener at ${p.at} s.`,
     ),
   fxCoinSpin: (p) =>
     eq(

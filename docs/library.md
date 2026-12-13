@@ -20,7 +20,9 @@ The [offline player](../index.html) uses a separate set of examples. The film us
 
 In Ping Pong Bounce, the first gap is 388 ms. Each rebound reduces the gap to 78.2% of the previous one. To hear a longer rally, raise `bounce` slightly in the preset at the end of `fxPong` and run `python tools/bank.py --patch foley-ping-pong`. Keep the last bounce within the envelope.
 
-In Passing Train Horn, four tones bend as the train moves past the listener. Set `speed` to 20 for a slower pass or increase `range` to place the track farther away. Run `python tools/bank.py --patch foley-train-horn` to hear the result.
+Passing Train Horn combines five horn bells, each with eight partials. The bells start a few milliseconds apart as pressure rises. A variable delay models the travel time of the direct sound. A second path adds a ground reflection. Two sets of three axles pass first, followed by pairs of wagon axles.
+
+The preset travels at 29 m/s and passes 12 m from the listener. In the `foley-train-horn` preset at the end of `fxRailHorn`, set `speed` to 20 for a slower pass or increase `range` for a more distant one. Run `python tools/bank.py --patch foley-train-horn` to hear the result.
 
 [Browse the 20 new effects](https://soundofmath.vercel.app/?q=props) or request `/api/sounds?q=props&limit=20`. Use `/api/sounds?group=Foley&limit=36` for all 36 Foley sounds. Use `node tools/catalog.mjs` after rendering to refresh the README list.
 
