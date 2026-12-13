@@ -15,6 +15,7 @@ for (const file of [
   'library/interface.scd',
   'library/instruments.scd',
   'library/motion.scd',
+  'library/foley.scd',
   'library/material.scd',
   'audio/instruments.scd',
   'audio/presets.scd',

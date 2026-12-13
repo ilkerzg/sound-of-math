@@ -6,6 +6,7 @@ const data = JSON.parse(
 );
 const heading = '## All sounds';
 const names = {
+  Foley: 'Foley SFX',
   Motion: 'Motion SFX',
   Interface: 'Interface SFX',
   Materials: 'Material SFX',

@@ -20,6 +20,189 @@ const over = (n) => T`u=\min\left(\frac{t}{${fmt(n)}},1\right)`;
 const midiRatio = (base, index = 'n') =>
   T`f_{${index}}=${base}\cdot 2^{${index}/12}`;
 const voices = {
+  fxPong: (p) =>
+    eq(
+      'Bounce intervals',
+      T`\Delta t_n=${p.gap}\cdot ${p.bounce}^n`,
+      T`t_n=${p.gap}\,\frac{1-${p.bounce}^n}{1-${p.bounce}}+\epsilon_n`,
+      `The first gap is about ${ms(p.gap)}. Each gap shrinks to ${fmt(100 * p.bounce)}% of the last. Each of the twelve hits gets up to 1.6 ms of timing variation ε.`,
+    ),
+  fxBall: (p) =>
+    eq(
+      'Rebound times',
+      T`t_n=${p.gap}\,\frac{1-${p.bounce}^n}{1-${p.bounce}}`,
+      T`A_n=${p.bounce}^{0.98n},\quad n=0,\ldots,7`,
+      `Each bounce excites the hollow ball and the court. The impulse amplitude A falls with each hit. A shoe squeak comes in at ${ms(0.55 * p.gap)}.`,
+    ),
+  fxDice: (p) =>
+    eq(
+      'Two dice',
+      T`\Delta t_{i,k}=${p.gap}(1+0.5k)\,${p.loss}^{i}`,
+      T`k\in\{0,1\},\quad i=0,\ldots,10`,
+      'These are the nominal gaps between impacts. The second die enters 39 ms later. Random offsets of up to 41 ms break the regular rhythm.',
+    ),
+  fxBreak: (p) =>
+    eq(
+      'Cue ball travel',
+      T`t_0=\frac{d}{v}=\frac{${p.travel}}{${p.speed}}`,
+      T`t_0\approx ${fmt(p.travel / p.speed)}\,\mathrm{s}`,
+      'The cue ball crosses the gap before hitting the rack. Seventeen impacts then spread across the stereo field.',
+    ),
+  fxDesk: (p) =>
+    eq(
+      'Beating partials',
+      T`f_2=f_1+${p.beat}`,
+      T`f_1=${p.hz}\,\mathrm{Hz},\quad f_2=${fmt(p.hz + p.beat)}\,\mathrm{Hz}`,
+      `The two lowest modes drift in and out of phase ${p.beat} times per second. Higher partials fade first.`,
+    ),
+  fxDoorbell: (p) =>
+    eq(
+      'Chime bars',
+      T`f_1=${p.high}\,\mathrm{Hz},\quad f_2=${p.low}\,\mathrm{Hz}`,
+      T`t_i=0.009+${p.gap}(i-1),\quad i=1,2`,
+      `Each strike follows a small mechanical click by 9 ms. The second bar starts ${ms(p.gap)} after the first while the first one is still ringing.`,
+    ),
+  fxRing: (p) =>
+    eq(
+      'Alternating bells',
+      T`\Delta t\approx\frac{1}{2\cdot ${p.rate}}`,
+      T`f_i=${p.hz}\,r_i,\quad r_i\in\{1,1.217\}`,
+      `Two clappers alternate about every ${ms(1 / (2 * p.rate))}. A small speed variation keeps the metal strikes uneven.`,
+    ),
+  fxBusy: (p) =>
+    eq(
+      'Busy tone',
+      T`s(t)=g(t)[\sin(${2 * p.low}\pi t)+0.98\sin(${2 * p.high}\pi t)]`,
+      T`g_0(t)=\mathbf{1}_{(t\,\bmod\,${p.period})<${p.period / 2}}`,
+      'A square gate switches two phone tones on for half of each cycle. Smoothing the gate edges gives g(t) before the line filter.',
+    ),
+  fxDial: (p) =>
+    eq(
+      'Dual-tone dialing',
+      T`s_i=\sin(2\pi r_i t)+${p.level}\sin(2\pi c_i t)`,
+      T`r_1=697,\quad c_1=1336`,
+      'Each key combines one row frequency with one column frequency in Hz. The first pair is the digit 2. A short envelope gates each tone.',
+    ),
+  fxClock: (p) =>
+    eq(
+      'Escapement',
+      T`f_i=${p.hz}\,r_i`,
+      T`r_i\in\{1,0.708\},\quad t_i=${p.period}i`,
+      'The clock alternates between two pitches once per second. Each tick includes a quieter return click just after the initial impact.',
+    ),
+  fxType: (p) =>
+    eq(
+      'Carriage return',
+      T`r(t)=${p.teeth}\,D(t)[1+0.12N(t)]`,
+      T`T=${p.travel}\,\mathrm{s}`,
+      `The carriage teeth pass at a rate set by the drive envelope D and smooth noise N. The ${hz(p.bell)} margin bell rings just before the return.`,
+    ),
+  fxSLR: (p) =>
+    eq(
+      'Shutter timing',
+      T`t_2=t_1+${p.exposure}`,
+      T`t_1=${p.mirror},\quad t_3=${fmt(p.mirror + p.exposure + 0.039)}\,\mathrm{s}`,
+      `The shutter curtains move ${ms(p.exposure)} apart. The mirror settles 39 ms after the second curtain starts.`,
+    ),
+  fxCrickets: (p) =>
+    eq(
+      'Chirp pulses',
+      T`t_{i,j}=${p.interval}i+\epsilon_i+\frac{j}{${p.rate}}`,
+      T`j=0,1,2,3,\quad 0\le\epsilon_i\le0.028`,
+      `The nearer cricket emits four short pulses per chirp around ${hz(p.hz)}. Each group starts up to 28 ms late. A second, quieter cricket has its own rhythm.`,
+    ),
+  fxFire: (p) =>
+    eq(
+      'Ember density',
+      T`\lambda(t)=${p.embers}\,[0.71+0.29N(t)]`,
+      T`\lambda_{\rm pops}=${p.pops}\,\mathrm{s}^{-1}`,
+      'Slow noise N changes the expected number of tiny sparks per second in each channel. A separate random process triggers the louder cracks.',
+    ),
+  fxStorm: (p) =>
+    eq(
+      'Thunder reflection',
+      T`\tau=\frac{${p.distance}}{343}\,\mathrm{s}`,
+      T`y_L(t)=0.39\,x_R(t-\tau)`,
+      `A filtered copy crosses the stereo field after a modeled extra path of ${p.distance} meters. Eighteen lower rumbles overlap beneath the initial crack.`,
+    ),
+  fxPour: (p) =>
+    eq(
+      'Rising resonance',
+      T`f_c(t)=${p.hz}\cdot ${p.lift}^{u}`,
+      over(p.len),
+      `The stream excites a noise band that rises toward ${hz(p.hz * p.lift)} as the glass fills. Random short chirps add bubbles.`,
+    ),
+  fxSoda: (p) =>
+    eq(
+      'Fizz density',
+      T`\lambda(t)=1738\,H(t)`,
+      T`t_{\rm seal}=${p.open}\,\mathrm{s}`,
+      'The tab clicks before the seal opens. Each of five bubble streams follows the hiss envelope H, so the fizz thins as pressure drops.',
+    ),
+  fxDrops: (p) =>
+    eq(
+      'Droplet pitches',
+      T`f_i(t)=b_i[1+0.31(1-D_i(t))]`,
+      T`b_1=${p.hz},\quad b_2=${fmt(p.hz * p.ratio)}`,
+      `Each pitch rises as its decay signal D falls toward zero. The second drop lands ${ms(p.gap)} later.`,
+    ),
+  fxZip: (p) =>
+    eq(
+      'Zipper teeth',
+      T`r(t)=v(t)[1+0.05N(t)]`,
+      T`v:\;${p.slow}\to ${p.fast}\to ${fmt(p.fast * 0.84)}\to ${fmt(p.slow * 1.18)}`,
+      `The slider travels for ${ms(p.travel)}. Its speed v is measured in teeth per second. Interpolated noise N changes the contact spacing.`,
+    ),
+  fxCatch: (p) =>
+    eq(
+      'Latch contacts',
+      T`t_i\in\{0,0.017,${p.gap},${fmt(p.gap + 0.013)}\}`,
+      T`A_i\in[0.29,1.36]`,
+      'Four small impacts excite the camera body. A separate spring resonance starts at the third contact. Times are in seconds.',
+    ),
+  fxWindow: (p) =>
+    eq(
+      'Rain on a pane',
+      T`f_i=${p.hz}\,R_i`,
+      T`R_i\sim\mathcal{U}(0.57,1.62)`,
+      'Each of nine drops excites three resonances. A different random multiplier sets the middle frequency for each drop.',
+    ),
+  fxFlick: (p) =>
+    eq(
+      'Spinning coin',
+      T`f_2=f_1+${p.split}`,
+      T`f_1=${p.hz}\,\mathrm{Hz},\quad f_2=${p.hz + p.split}\,\mathrm{Hz}`,
+      'Two close metal modes beat against each other. The separate amplitude modulation slows from 42 to 14 Hz as the coin turns.',
+    ),
+  fxDoor: (p) =>
+    eq(
+      'Knock timing',
+      T`t_i=${p.gap}\cdot [0,1,2.14]_i`,
+      T`A_i=[1,${p.weight},1.08]_i`,
+      'Three uneven knocks excite the same seven wood resonances. The second strike is softer, and the last gap is slightly longer.',
+    ),
+  fxSnap: (p) =>
+    eq(
+      'Fiber fracture',
+      T`t_i=${p.gap}+U_i V_i`,
+      T`-0.012\le U_i\le0.064,\quad 0.1\le V_i\le1`,
+      'Fifteen small cracks cluster around the main break. The random delay U in seconds is scaled by V to bunch the cracks together.',
+    ),
+  fxCreak: (p) =>
+    eq(
+      'Plank flex',
+      T`f(t)=${p.base}\cdot ${p.load}\,B(t)`,
+      T`B:\;0.64\to1.18\to0.81\to1\to0.49`,
+      'The bend envelope B shifts the resonance while irregular friction impulses excite the plank. Two low foot contacts frame the creak.',
+    ),
+  fxPaper: (p) =>
+    eq(
+      'Crease density',
+      T`\lambda(t)=${p.rate}\,P(t)`,
+      T`\lambda_{\rm total}(t)=5\lambda(t)`,
+      'As hand pressure P increases, five independent streams of small cracks become denser. Each crack excites a different frequency.',
+    ),
+
   mvVent: (p) =>
     eq(
       'Filter rise',
@@ -414,7 +597,7 @@ export function excerpt(item, file) {
   to = file.indexOf('}));', from) + 4;
   if (from < 0 || to <= from) throw Error('Missing definition ' + name);
   const helper =
-    item.group === 'Materials'
+    item.group === 'Materials' && !item.patch.startsWith('fx')
       ? file.slice(file.indexOf('var finish'), file.indexOf('defs.(')).trim() +
         '\n\n'
       : '';

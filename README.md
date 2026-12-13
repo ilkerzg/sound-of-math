@@ -10,9 +10,9 @@ At 17.5 seconds, the lead starts to sound like a voice. Compare [glass](media/gl
 
 ## Sound library
 
-[All 281 sounds by category](#all-sounds)
+[All 297 sounds by category](#all-sounds) / [16 Foley effects](https://soundofmath.vercel.app/?q=foley) / [10 revised sounds](https://soundofmath.vercel.app/?q=revised)
 
-[Play the library](https://soundofmath.vercel.app) or download the [WAV files](site/public/sounds). The [catalog](site/public/catalog.json) contains 200 sound effects, 64 instrument presets, 12 chromatic notes and 5 drum patterns. Each entry lists the synthesis parameters and source file.
+[Play the library](https://soundofmath.vercel.app) or download the [WAV files](site/public/sounds). The [catalog](site/public/catalog.json) contains 216 sound effects, 64 instrument presets, 12 chromatic notes and 5 drum patterns. Each entry lists the synthesis parameters and source file.
 
 To run the site locally, use Node.js 22 and npm.
 
@@ -57,6 +57,51 @@ Third-party tools and dependencies retain their own licenses. [SuperCollider](ht
 ## All sounds
 
 Each name links to the 24-bit stereo WAV. [Browse by sound and equation](https://soundofmath.vercel.app).
+
+<details>
+<summary>Foley SFX (16)</summary>
+
+**Bounces**
+
+- [Ping Pong Bounce](site/public/sounds/foley-ping-pong.wav) (1.88 s)
+- [Basketball Bounce](site/public/sounds/foley-basketball.wav) (3.04 s)
+
+**Tabletop**
+
+- [Rolling Dice](site/public/sounds/foley-dice.wav) (1.28 s)
+- [Pool Break](site/public/sounds/foley-pool-break.wav) (2.21 s)
+
+**Bells**
+
+- [Desk Bell](site/public/sounds/foley-counter-bell.wav) (2.69 s)
+- [Doorbell](site/public/sounds/foley-doorbell.wav) (3.15 s)
+
+**Telephones**
+
+- [Rotary Phone Ring](site/public/sounds/foley-telephone.wav) (3.51 s)
+- [Busy Signal](site/public/sounds/foley-busy-line.wav) (2.74 s)
+- [Telephone Keypad](site/public/sounds/foley-keypad.wav) (2.09 s)
+
+**Clockwork**
+
+- [Clock Tick Tock](site/public/sounds/foley-clock.wav) (3.27 s)
+- [Typewriter Return](site/public/sounds/foley-typewriter.wav) (3.07 s)
+
+**Cameras**
+
+- [SLR Shutter](site/public/sounds/foley-shutter.wav) (0.43 s)
+
+**Outdoors**
+
+- [Night Crickets](site/public/sounds/foley-crickets.wav) (4.15 s)
+- [Campfire](site/public/sounds/foley-campfire.wav) (4.33 s)
+- [Rolling Thunder](site/public/sounds/foley-thunder.wav) (4.42 s)
+
+**Liquids**
+
+- [Pour Into Glass](site/public/sounds/foley-glass-fill.wav) (3.09 s)
+
+</details>
 
 <details>
 <summary>Motion SFX (70)</summary>
@@ -105,11 +150,14 @@ Each name links to the 24-bit stereo WAV. [Browse by sound and equation](https:/
 
 - [Waterline](site/public/sounds/motion-waterline.wav) (1.48 s)
 - [Aquarium](site/public/sounds/motion-aquarium.wav) (3.62 s)
-- [Soda Pop](site/public/sounds/motion-soda-pop.wav) (0.59 s)
 - [Sinkhole](site/public/sounds/motion-sinkhole.wav) (2.22 s)
 - [Thaw](site/public/sounds/motion-thaw.wav) (1.03 s)
 - [Geyser](site/public/sounds/motion-geyser.wav) (2.96 s)
-- [Two Drops](site/public/sounds/motion-two-drops.wav) (0.46 s)
+- [Two Drops](site/public/sounds/motion-two-drops.wav) (0.63 s)
+
+**Liquids**
+
+- [Soda Pop](site/public/sounds/motion-soda-pop.wav) (2.13 s)
 
 **Resonant trails**
 
@@ -139,7 +187,10 @@ Each name links to the 24-bit stereo WAV. [Browse by sound and equation](https:/
 - [Rotor Surge](site/public/sounds/motion-rotor-surge.wav) (3.35 s)
 - [Grid Wipe](site/public/sounds/motion-grid-wipe.wav) (1.26 s)
 - [Fan Blades](site/public/sounds/motion-fan-blades.wav) (2.89 s)
-- [Zip Pull](site/public/sounds/motion-zip-pull.wav) (0.34 s)
+
+**Fasteners**
+
+- [Zip Pull](site/public/sounds/motion-zip-pull.wav) (0.74 s)
 
 **Chord swells**
 
@@ -169,7 +220,7 @@ Each name links to the 24-bit stereo WAV. [Browse by sound and equation](https:/
 **Key clicks**
 
 - [Slate Key](site/public/sounds/ui-slate-key.wav) (0.17 s)
-- [Camera Latch](site/public/sounds/ui-camera-latch.wav) (0.26 s)
+- [Camera Latch](site/public/sounds/ui-camera-latch.wav) (0.33 s)
 - [Micro Switch](site/public/sounds/ui-micro-switch.wav) (0.09 s)
 - [Ivory Button](site/public/sounds/ui-ivory-button.wav) (0.22 s)
 - [Space Bar](site/public/sounds/ui-space-bar.wav) (0.26 s)
@@ -219,9 +270,12 @@ Each name links to the 24-bit stereo WAV. [Browse by sound and equation](https:/
 - [Walnut](site/public/sounds/ui-walnut.wav) (0.69 s)
 - [Bamboo](site/public/sounds/ui-bamboo.wav) (0.40 s)
 - [Hollow Log](site/public/sounds/ui-hollow-log.wav) (0.94 s)
-- [Rain Drops](site/public/sounds/ui-rain-drops.wav) (0.92 s)
 - [Pinboard](site/public/sounds/ui-pinboard.wav) (0.39 s)
 - [Cork Stop](site/public/sounds/ui-cork-stop.wav) (0.33 s)
+
+**Water**
+
+- [Rain Drops](site/public/sounds/ui-rain-drops.wav) (1.29 s)
 
 **Glass bells**
 
@@ -277,18 +331,18 @@ Each name links to the 24-bit stereo WAV. [Browse by sound and equation](https:/
 **Metal**
 
 - [Bronze Basin](site/public/sounds/material-bronze-basin.wav) (3.45 s)
-- [Coin Flick](site/public/sounds/material-coin-flip.wav) (0.40 s)
+- [Coin Flick](site/public/sounds/material-coin-flip.wav) (0.96 s)
 - [Flexing Steel Sheet](site/public/sounds/material-steel-sheet.wav) (1.50 s)
 - [Brass Pin](site/public/sounds/material-brass-pin.wav) (1.18 s)
 - [Copper Lid](site/public/sounds/material-copper-lid.wav) (0.85 s)
 
 **Wood**
 
-- [Oak Door Knock](site/public/sounds/material-oak-door.wav) (0.59 s)
-- [Balsa Snap](site/public/sounds/material-balsa-snap.wav) (0.12 s)
+- [Oak Door Knock](site/public/sounds/material-oak-door.wav) (1.27 s)
+- [Balsa Snap](site/public/sounds/material-balsa-snap.wav) (0.37 s)
 - [Bamboo Tap](site/public/sounds/material-bamboo-tap.wav) (0.40 s)
 - [Walnut Block](site/public/sounds/material-walnut-block.wav) (0.38 s)
-- [Loose Floorboard](site/public/sounds/material-loose-plank.wav) (0.85 s)
+- [Loose Floorboard](site/public/sounds/material-loose-plank.wav) (1.45 s)
 
 **Water**
 
@@ -334,7 +388,7 @@ Each name links to the 24-bit stereo WAV. [Browse by sound and equation](https:/
 
 - [Silk Flick](site/public/sounds/material-silk.wav) (0.43 s)
 - [Linen Fold](site/public/sounds/material-linen.wav) (1.16 s)
-- [Paper Crumple](site/public/sounds/material-paper.wav) (0.83 s)
+- [Paper Crumple](site/public/sounds/material-paper.wav) (1.32 s)
 - [Canvas Drag](site/public/sounds/material-canvas.wav) (1.79 s)
 - [Felt Brush](site/public/sounds/material-felt.wav) (0.69 s)
 

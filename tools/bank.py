@@ -111,7 +111,7 @@ def main():
             return
         dest = SOUNDS/(uid+".wav")
         record(dest,audio)
-        group = {"ui":"Interface","material":"Materials","motion":"Motion","inst":"Instruments","note":"Notes"}[prefix]
+        group = {"ui":"Interface","material":"Materials","motion":"Motion","inst":"Instruments","note":"Notes","foley":"Foley"}[prefix]
         file = {"ui":"interface","inst":"instruments","note":"instruments"}.get(prefix,prefix)
         catalog.append(dict(id=uid,name=name,type=category,group=group,family=family,
                             patch=patch,midi=int(note) if note!="-" else None,
@@ -128,7 +128,7 @@ def main():
     for key in ("id","url","sha256"):
         assert len({r[key] for r in catalog}) == len(catalog), f"Duplicate {key}"
     counts=Counter(r["type"] for r in catalog)
-    assert counts == dict(sfx=200,instrument=64,note=12,rhythm=5),counts
+    assert counts == dict(sfx=216,instrument=64,note=12,rhythm=5),counts
     (PUBLIC/"catalog.json").write_text(json.dumps(catalog,separators=(',',':'))+"\n")
     print(dict(counts),len(catalog),"unique files")
 

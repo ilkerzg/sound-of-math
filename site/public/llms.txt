@@ -2,6 +2,7 @@
 
 A procedural audio library with 48 kHz stereo 24-bit WAV files and SuperCollider source. The original sounds and code are available under CC0 1.0. Public routes are read-only. Resolve relative links against the same origin as this file.
 
+- /api/sounds?group=Foley&limit=16 lists the synthesized Foley sounds.
 - /openapi.json describes the search and lookup endpoints.
 - /api/sounds?q=click&type=sfx&maxDuration=0.5&limit=5 returns short clicks.
 - /api/sounds/inst-velvet returns a preset and its WAV and source URLs, plus a selected synthesis equation in LaTeX.

@@ -35,7 +35,13 @@ const tabs = [
 ];
 const picks = [
   'inst-velvet',
+  'foley-ping-pong',
+  'foley-telephone',
   'motion-silk-unfurl',
+  'foley-typewriter',
+  'foley-thunder',
+  'motion-soda-pop',
+  'foley-glass-fill',
   'material-cut-crystal',
   'ui-dawn-boot',
   'beat-broken',
@@ -53,7 +59,22 @@ const sounds = [
   ...picks.map((id) => bank.find((r) => r.id === id)).filter(Boolean),
   ...bank.filter((s) => !picks.includes(s.id)),
 ];
+const previewTrimDb = {
+  fxDesk: -2,
+  fxDoorbell: -6,
+  fxRing: -4,
+  fxBusy: -13,
+  fxDial: -11,
+  fxType: -2,
+  fxCrickets: -7,
+  fxStorm: -4,
+  fxPour: -6,
+  fxZip: -2,
+  fxSoda: -3,
+  fxPaper: -3,
+};
 const colors = {
+  Foley: '#f6bc72',
   Motion: '#98b4df',
   Interface: '#c6aafc',
   Materials: '#d6d4a4',
@@ -244,6 +265,14 @@ export default function Home() {
         ),
       );
     } catch {}
+    const query = new URLSearchParams(location.search).get('q')?.trim();
+    if (query) {
+      const results = sounds.filter((sound) => match(sound, { q: query }));
+      if (results.length) {
+        setQ(query);
+        setFocus(results[0]);
+      }
+    }
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) setHero(false);
     function keys(e) {
@@ -299,7 +328,9 @@ export default function Home() {
     setModal(item);
   }
   function step(d) {
-    const item = sounds[(order + d + sounds.length) % sounds.length];
+    const pool = selected.length ? selected : sounds;
+    const i = pool.indexOf(focus);
+    const item = pool[i < 0 ? 0 : (i + d + pool.length) % pool.length];
     setFocus(item);
     if (playing) play(item, 0);
   }
@@ -314,7 +345,7 @@ export default function Home() {
     }
     if (now?.id !== r.id) {
       a.src = r.url;
-      a.volume = 0.68;
+      a.volume = 0.68 * 10 ** ((previewTrimDb[r.patch] || 0) / 20);
       setNow(r);
       setPos(0);
     }

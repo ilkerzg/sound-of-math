@@ -13,7 +13,29 @@ defs.(SynthDef(\uiContact, { |seed=1, hz=540, gap=0.048, tail=0.077, snap=0.5, r
     Out.ar(0,Pan2.ar(press,-0.12)+Pan2.ar(lift,0.13));
 }));
 add.("ui-slate-key", "Slate Key", "Key clicks", \uiContact,[\hz,443,\gap,0.047,\tail,0.086,\snap,0.34,\rebound,0.41]);
-add.("ui-camera-latch", "Camera Latch", "Key clicks", \uiContact,[\hz,322,\gap,0.112,\tail,0.115,\snap,0.92,\rebound,0.88]);
+
+defs.(SynthDef(\fxCatch, { |seed=1, gap=0.073, hz=852, spring=0.17|
+    var pair, out, tail, impulse, at, shape;
+    var tr, latch, wire, snap, rub;
+    RandSeed.ir(1,seed);
+    impulse = Impulse.ar(0);
+    at = { |t| DelayN.ar(impulse,4.5,t) };
+    shape = { |tr,a,d| Decay2.ar(tr,a,d) };
+    tr=impulse+(at.(0.017)*0.29)+(at.(gap)*1.36)+(at.(gap+0.013)*0.53);
+    latch=Mix(Ringz.ar(tr,hz*[0.42,0.7,1.24,3.56,5.37],[0.053,0.026,0.045,0.021,0.013],[0.19,0.39,0.34,0.28,0.17]));
+    wire=Ringz.ar(at.(gap),2491,spring,0.12);
+    snap=HPF.ar(WhiteNoise.ar,800)*shape.(tr,0.00009,0.013)*0.96;
+    rub=BPF.ar(WhiteNoise.ar,1300,1.17)*shape.(impulse,0.012,gap*1.5)*0.22;
+    pair=Pan2.ar(latch+wire+snap+rub,0.11);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6700);
+    out = out + ((DelayC.ar(tail,0.05,[0.0071,0.0127]) + DelayC.ar(tail.reverse,0.05,[0.0218,0.0173],0.61)
+        + AllpassC.ar(tail,0.06,[0.0373,0.0431],0.23,0.57)) * 0.063);
+    out = HPF.ar(out,30) * 0.53;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[0.31,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("ui-camera-latch","Camera Latch","Key clicks",\fxCatch,[\gap,0.073, \hz,852, \spring,0.17]);
+
 add.("ui-micro-switch", "Micro Switch", "Key clicks", \uiContact,[\hz,972,\gap,0.017,\tail,0.032,\snap,0.74,\rebound,0.67]);
 add.("ui-ivory-button", "Ivory Button", "Key clicks", \uiContact,[\hz,676,\gap,0.063,\tail,0.121,\snap,0.21,\rebound,0.31]);
 add.("ui-space-bar", "Space Bar", "Key clicks", \uiContact,[\hz,225,\gap,0.080,\tail,0.148,\snap,0.65,\rebound,0.62]);
@@ -114,7 +136,32 @@ defs.(SynthDef(\uiMallet, { |seed=1, hz=440, step=5, gap=0.12, ring=0.41, shell=
 add.("ui-walnut", "Walnut", "Wood tones", \uiMallet,[\hz,293.66,\step,7,\gap,0.147,\ring,0.51,\shell,3.77,\strike,0.44]);
 add.("ui-bamboo", "Bamboo", "Wood tones", \uiMallet,[\hz,587.33,\step,-3,\gap,0.097,\ring,0.27,\shell,2.89,\strike,0.58]);
 add.("ui-hollow-log", "Hollow Log", "Wood tones", \uiMallet,[\hz,174.61,\step,-5,\gap,0.228,\ring,0.68,\shell,2.82,\strike,0.67]);
-add.("ui-rain-drops", "Rain Drops", "Wood tones", \uiMallet,[\hz,740,\step,5,\gap,0.309,\ring,0.57,\shell,3.16,\strike,0.11]);
+
+defs.(SynthDef(\fxWindow, { |seed=1, hz=1850, gap=0.244, life=0.035|
+    var pair, out, tail, impulse, at, shape;
+    var ticks, fine;
+    RandSeed.ir(1,seed);
+    impulse = Impulse.ar(0);
+    at = { |t| DelayN.ar(impulse,4.5,t) };
+    shape = { |tr,a,d| Decay2.ar(tr,a,d) };
+    ticks=Mix.fill(9,{|i|
+        var tr=at.(gap*[0,0.37,0.48,1,1.67,2.21,2.28,3.03,4.18][i]);
+        var p=hz*Rand(0.57,1.62);
+        var ring=Mix(Ringz.ar(tr,p*[0.31,1,2.06],[0.054,life,0.019],[0.079,0.17,0.09]));
+        var spray=BPF.ar(WhiteNoise.ar,3700,1.2)*shape.(tr,0.0004,0.028)*1.32;
+        Pan2.ar(ring+spray,Rand(-0.59,0.59),Rand(0.35,1.13))
+    });
+    fine=HPF.ar(PinkNoise.ar(1!2),2600)*EnvGen.ar(Env([0,1,0.8,0],[0.017,0.62,0.61]))*0.26;
+    pair=ticks+fine;
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6700);
+    out = out + ((DelayC.ar(tail,0.05,[0.0071,0.0127]) + DelayC.ar(tail.reverse,0.05,[0.0218,0.0173],0.61)
+        + AllpassC.ar(tail,0.06,[0.0373,0.0431],0.23,0.57)) * 0.09);
+    out = HPF.ar(out,30) * 0.56;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[1.41,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("ui-rain-drops","Rain Drops","Water",\fxWindow,[\hz,1850, \gap,0.244, \life,0.035]);
+
 add.("ui-pinboard", "Pinboard", "Wood tones", \uiMallet,[\hz,329.63,\step,12,\gap,0.065,\ring,0.29,\shell,4.11,\strike,0.28]);
 add.("ui-cork-stop", "Cork Stop", "Wood tones", \uiMallet,[\hz,246.94,\step,2,\gap,0.081,\ring,0.21,\shell,1.9,\strike,0.8]);
 

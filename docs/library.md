@@ -4,6 +4,7 @@
 
 | Collection | Files | Source |
 | --- | ---: | --- |
+| Synthesized Foley | 16 | [Bounces, clocks, phones, liquids and outdoor sounds](../library/foley.scd) |
 | Motion effects | 70 | [Sweeps, risers, passing tones and washes](../library/motion.scd) |
 | Interface effects | 65 | [Clicks, pops, cues and digital textures](../library/interface.scd) |
 | Material effects | 65 | [Glass, metal, fabric, water and other physical textures](../library/material.scd) |
@@ -12,6 +13,14 @@
 | Rhythm studies | 5 | [Four bars each, including the effect tail](../audio/presets.scd) |
 
 The [offline player](../index.html) uses a separate set of examples. The film uses the synths from [audio/instruments.scd](../audio/instruments.scd).
+
+## Foley
+
+[Listen to the Foley set](https://soundofmath.vercel.app/?q=foley) or [compare the revised sounds](https://soundofmath.vercel.app/?q=revised). All 26 effects use oscillators, filtered noise and impulse responses synthesized in SuperCollider. They contain no field recordings.
+
+In Ping Pong Bounce, the first gap is 388 ms. Each rebound reduces the gap to 78.2% of the previous one. To hear a longer rally, raise `bounce` slightly in the preset at the end of `fxPong` and run `python tools/bank.py --patch foley-ping-pong`. Keep the last bounce within the envelope.
+
+The HTTP filter `/api/sounds?group=Foley` lists the 16 new sounds. The existing ten keep their original IDs and paths. Use `node tools/catalog.mjs` after rendering to refresh the README list.
 
 ## Run the site
 
@@ -42,7 +51,7 @@ A single render goes into build/. MIDI numbers 24 to 84 are accepted for instrum
 
 To rebuild the entire library, first render the five rhythm WAVs with `python tools/render.py all --force`, then run `python tools/bank.py`. This replaces generated catalog files. Allow roughly 1.2 GB for temporary floating-point audio.
 
-The renderer assigns each event its own five-second slot. The exporter checks for non-finite values, silence, late starts and tail overlap, trims unused space, and normalizes the instrument, effect and note files to a sample peak of −3 dBFS. Rhythm WAVs retain the score mixer levels. Separate preview scales make very short and very quiet details easier to see.
+The renderer assigns each event its own five-second slot. The exporter checks for non-finite values, silence, late starts and tail overlap, trims unused space, and normalizes the instrument, effect and note files to a sample peak of −3 dBFS. Rhythm WAVs retain the score mixer levels. The browser turns down sustained tones such as the busy signal during playback. Downloaded WAVs retain their rendered levels.
 
 ## HTTP for agents
 

@@ -24,7 +24,7 @@ add = { |slug, label, family, name, params|
         index = index+1;
     };
 };
-["motion","interface","material","instruments"].do { |file|
+["motion","interface","material","instruments","foley"].do { |file|
     (here +/+ (file ++ ".scd")).load.value(register,add);
 };
 manifest.close;

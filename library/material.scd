@@ -38,7 +38,28 @@ defs.(SynthDef(\mtPlate,{ |seed=1, hz=245, life=1.4, bend=0.05, bright=0.7|
     finish.(plate+impact,life+0.03,0.86);
 }));
 add.("material-bronze-basin","Bronze Basin","Metal",\mtPlate,[\hz,145,\life,3.64,\bend,-0.037,\bright,0.67]);
-add.("material-coin-flip","Coin Flick","Metal",\mtPlate,[\hz,1580,\life,0.37,\bend,0.012,\bright,0.82]);
+
+defs.(SynthDef(\fxFlick, { |seed=1, hz=3387, split=19, life=0.78|
+    var pair, out, tail, impulse, at, shape;
+    var tr, tap, edge, body;
+    RandSeed.ir(1,seed);
+    impulse = Impulse.ar(0);
+    at = { |t| DelayN.ar(impulse,4.5,t) };
+    shape = { |tr,a,d| Decay2.ar(tr,a,d) };
+    tr=at.(0.012);
+    tap=Mix(Ringz.ar(impulse,[530,1782,3774],[0.025,0.016,0.018],[0.26,0.17,0.34]));
+    edge=Mix(Ringz.ar(tr,[hz,hz+split,hz*1.59,hz*2.311,hz*3.61],[life,life*0.79,0.37,0.23,0.056],[0.41,0.37,0.23,0.072,0.041]));
+    body=HPF.ar(WhiteNoise.ar,1400)*shape.(tr,0.00017,0.016)*0.67;
+    pair=Pan2.ar(edge*SinOsc.ar(XLine.kr(42,14,0.56),0,0.29,0.71),Line.kr(-0.13,0.33,0.49))+Pan2.ar(tap+body,-0.17);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6700);
+    out = out + ((DelayC.ar(tail,0.05,[0.0071,0.0127]) + DelayC.ar(tail.reverse,0.05,[0.0218,0.0173],0.61)
+        + AllpassC.ar(tail,0.06,[0.0373,0.0431],0.23,0.57)) * 0.098);
+    out = HPF.ar(out,30) * 0.44;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[1.18,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("material-coin-flip","Coin Flick","Metal",\fxFlick,[\hz,3387, \split,19, \life,0.78]);
+
 add.("material-steel-sheet","Flexing Steel Sheet","Metal",\mtPlate,[\hz,113,\life,1.55,\bend,0.68,\bright,1.18]);
 add.("material-brass-pin","Brass Pin","Metal",\mtPlate,[\hz,956,\life,1.21,\bend,0.046,\bright,1]);
 add.("material-copper-lid","Copper Lid","Metal",\mtPlate,[\hz,409,\life,0.85,\bend,-0.19,\bright,0.71]);
@@ -56,11 +77,82 @@ defs.(SynthDef(\mtWood,{ |seed=1, hz=211, life=0.22, gap=0.092, rebound=0.4, gri
     });
     finish.(knocks,life+gap+0.04,1.02);
 }));
-add.("material-oak-door","Oak Door Knock","Wood",\mtWood,[\hz,137,\life,0.38,\gap,0.215,\rebound,0.88,\grit,0.68]);
-add.("material-balsa-snap","Balsa Snap","Wood",\mtWood,[\hz,548,\life,0.064,\gap,0.023,\rebound,0.39,\grit,1.63]);
+
+defs.(SynthDef(\fxDoor, { |seed=1, hz=115, gap=0.214, weight=0.79|
+    var pair, out, tail, impulse, at, shape;
+    var tr, board, strike, hand, box, rattle;
+    RandSeed.ir(1,seed);
+    impulse = Impulse.ar(0);
+    at = { |t| DelayN.ar(impulse,4.5,t) };
+    shape = { |tr,a,d| Decay2.ar(tr,a,d) };
+    tr=impulse+(at.(gap)*weight)+(at.(gap*2.14)*1.08);
+    board=Mix(Ringz.ar(tr,hz*[0.77,1,1.316,2.17,3.42,4.8,6.35],[0.26,0.17,0.138,0.11,0.092,0.072,0.032],[0.14,0.56,0.33,0.32,0.36,0.16,0.086]));
+    hand=BPF.ar(WhiteNoise.ar,621,1.19)*shape.(tr,0.0007,0.081)*1.87;
+    strike=BPF.ar(WhiteNoise.ar,1659,1.21)*shape.(tr,0.0003,0.023)*0.78;
+    rattle=DelayN.ar(BPF.ar(WhiteNoise.ar,3190,0.91)*shape.(tr,0.0006,0.071),0.03,0.018)*0.091;
+    box=Pan2.ar(board+hand+strike+rattle,-0.08);
+    pair=box+FreeVerb2.ar(box[0],box[1],1,0.59,0.6,0.35);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6700);
+    out = out + ((DelayC.ar(tail,0.05,[0.0071,0.0127]) + DelayC.ar(tail.reverse,0.05,[0.0218,0.0173],0.61)
+        + AllpassC.ar(tail,0.06,[0.0373,0.0431],0.23,0.57)) * 0.23);
+    out = HPF.ar(out,30) * 0.62;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[1.18,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("material-oak-door","Oak Door Knock","Wood",\fxDoor,[\hz,115, \gap,0.214, \weight,0.79]);
+
+defs.(SynthDef(\fxSnap, { |seed=1, hz=835, gap=0.079, crack=0.029|
+    var pair, out, tail, impulse, at, shape;
+    var tr, body, fibers, bend;
+    RandSeed.ir(1,seed);
+    impulse = Impulse.ar(0);
+    at = { |t| DelayN.ar(impulse,4.5,t) };
+    shape = { |tr,a,d| Decay2.ar(tr,a,d) };
+    tr=Mix.fill(15,{ |i|
+        var t=gap+(Rand(-0.012,0.064)*Rand(0.1,1));
+        at.(t)*Rand(0.17,0.63)
+    })+at.(gap);
+    body=Mix(Ringz.ar(tr,hz*[0.57,1,2.6,4.31],[0.051,0.034,0.018,0.013],[0.17,0.26,0.21,0.13]));
+    fibers=HPF.ar(WhiteNoise.ar(1!2),850)*shape.(tr,0.00016,crack)*0.99;
+    bend=Ringz.ar(Dust.ar(137),TRand.ar(432,1270,Dust.ar(325)),0.015,0.18)*EnvGen.ar(Env([0,1,0],[gap,0.004],2));
+    pair=Pan2.ar(body+bend,0.11)+fibers;
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6700);
+    out = out + ((DelayC.ar(tail,0.05,[0.0071,0.0127]) + DelayC.ar(tail.reverse,0.05,[0.0218,0.0173],0.61)
+        + AllpassC.ar(tail,0.06,[0.0373,0.0431],0.23,0.57)) * 0.13);
+    out = HPF.ar(out,30) * 0.51;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[0.41,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("material-balsa-snap","Balsa Snap","Wood",\fxSnap,[\hz,835, \gap,0.079, \crack,0.029]);
+
 add.("material-bamboo-tap","Bamboo Tap","Wood",\mtWood,[\hz,773,\life,0.27,\gap,0.137,\rebound,0.19,\grit,0.21]);
 add.("material-walnut-block","Walnut Block","Wood",\mtWood,[\hz,336,\life,0.31,\gap,0.058,\rebound,0.6,\grit,0.45]);
-add.("material-loose-plank","Loose Floorboard","Wood",\mtWood,[\hz,94,\life,0.58,\gap,0.33,\rebound,0.46,\grit,1.02]);
+
+defs.(SynthDef(\fxCreak, { |seed=1, base=474, rise=0.57, load=1.37|
+    var pair, out, tail, impulse, at, shape;
+    var pressure, rub, bend, grain, flex, toe, plank;
+    RandSeed.ir(1,seed);
+    impulse = Impulse.ar(0);
+    at = { |t| DelayN.ar(impulse,4.5,t) };
+    shape = { |tr,a,d| Decay2.ar(tr,a,d) };
+    pressure=EnvGen.ar(Env([0,0.44,0.81,0.39,1,0.21,0,0.79,0],[0.083,0.128,0.078,0.18,0.173,0.073,0.17,0.26],[-2,0,1,0,2,-2,2,-2]));
+    bend=EnvGen.ar(Env([0.64,1.18,0.81,1,0.49],[rise*0.76,0.298,0.227,0.25],[1,-1,1,0]));
+    grain=Dust.ar(28+(pressure*47))*0.97+Impulse.ar(34*LFNoise2.ar(37,0.4,1))*0.22;
+    rub=Ringz.ar(grain,base*bend*load,0.046,0.57)+Ringz.ar(grain,base*bend*2.57,0.035,0.37);
+    rub=rub+Ringz.ar(grain,base*0.68,0.041,0.19)+(BPF.ar(WhiteNoise.ar,1960,1.08)*shape.(grain,0.0005,0.022)*0.83);
+    rub=rub+(SinOsc.ar(base*bend*1.94*LFNoise2.ar(43,0.021,1),0,0.058)*pressure.squared);
+    flex=BPF.ar(PinkNoise.ar,base*bend*3.7,0.21)*LFNoise2.ar(31,0.27,0.65);
+    toe=impulse+(at.(0.091)*0.53)+(at.(1.12)*0.65);
+    plank=Mix(Ringz.ar(toe,[79,139,212,355],[0.29,0.17,0.089,0.042],[0.18,0.23,0.17,0.11]));
+    pair=Pan2.ar(plank+((rub+flex)*pressure)+(BPF.ar(WhiteNoise.ar,523,1.03)*shape.(toe,0.003,0.097)*0.83),Line.kr(-0.26,0.2,1.21));
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6700);
+    out = out + ((DelayC.ar(tail,0.05,[0.0071,0.0127]) + DelayC.ar(tail.reverse,0.05,[0.0218,0.0173],0.61)
+        + AllpassC.ar(tail,0.06,[0.0373,0.0431],0.23,0.57)) * 0.15);
+    out = HPF.ar(out,30) * 0.67;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[1.69,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("material-loose-plank","Loose Floorboard","Wood",\fxCreak,[\base,474, \rise,0.57, \load,1.37]);
 
 defs.(SynthDef(\mtDroplet,{ |seed=1, hz=520, lift=2, life=0.16, gap=0.13, returnLevel=0.4|
     var water;
@@ -172,7 +264,34 @@ defs.(SynthDef(\mtFiber,{ |seed=1, hz=2100, life=0.61, teeth=38, flutter=0.7|
 }));
 add.("material-silk","Silk Flick","Fabric",\mtFiber,[\hz,5740,\life,0.38,\teeth,26,\flutter,0.16]);
 add.("material-linen","Linen Fold","Fabric",\mtFiber,[\hz,2490,\life,1.11,\teeth,79,\flutter,0.47]);
-add.("material-paper","Paper Crumple","Fabric",\mtFiber,[\hz,3920,\life,0.78,\teeth,132,\flutter,1]);
+
+defs.(SynthDef(\fxPaper, { |seed=1, rate=81, fold=0.32, hz=2700|
+    var pair, out, tail, impulse, at, shape;
+    var hand, creases, rustle;
+    RandSeed.ir(1,seed);
+    impulse = Impulse.ar(0);
+    at = { |t| DelayN.ar(impulse,4.5,t) };
+    shape = { |tr,a,d| Decay2.ar(tr,a,d) };
+    hand=EnvGen.ar(Env([0,0.84,0.18,1,0.32,0.87,0.14,0.6,0],
+        [0.064,0.13,0.074,0.17,0.083,0.175,0.205,fold],[-2,0,2,-1,0,-1,0,-2]));
+    creases=Mix.fill(5,{|i|
+        var tr=Dust.ar(rate*hand);
+        var f=TExpRand.ar(534,6110,tr);
+        var env=shape.(tr,0.00017,TRand.ar(0.004,0.028,tr));
+        var pop=BPF.ar(WhiteNoise.ar,f,1.4)*env + Ringz.ar(tr,f*1.19,0.011,0.26);
+        Pan2.ar(pop,Rand(-0.65,0.65),0.61)
+    });
+    rustle=BPF.ar(WhiteNoise.ar(1!2),hz*(1+(0.21*LFNoise2.ar(24))),1.35)*hand*0.29;
+    pair=creases+rustle;
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6700);
+    out = out + ((DelayC.ar(tail,0.05,[0.0071,0.0127]) + DelayC.ar(tail.reverse,0.05,[0.0218,0.0173],0.61)
+        + AllpassC.ar(tail,0.06,[0.0373,0.0431],0.23,0.57)) * 0.057);
+    out = HPF.ar(out,30) * 0.65;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[1.54,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("material-paper","Paper Crumple","Fabric",\fxPaper,[\rate,81, \fold,0.32, \hz,2700]);
+
 add.("material-canvas","Canvas Drag","Fabric",\mtFiber,[\hz,882,\life,1.76,\teeth,36,\flutter,0.71]);
 add.("material-felt","Felt Brush","Fabric",\mtFiber,[\hz,576,\life,0.64,\teeth,15,\flutter,0.14]);
 

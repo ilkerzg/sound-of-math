@@ -101,11 +101,63 @@ defs.(SynthDef(\mvBubbles, { |seed=1, len=1.1, lo=320, ratio=2, count=8, spread=
 }));
 add.("motion-waterline","Waterline","Liquid motion",\mvBubbles,[\len,1.45,\lo,560,\ratio,3.2,\count,17,\spread,0.65,\size,0.11]);
 add.("motion-aquarium","Aquarium","Liquid motion",\mvBubbles,[\len,3.59,\lo,318,\ratio,1.16,\count,26,\spread,0.86,\size,0.24]);
-add.("motion-soda-pop","Soda Pop","Liquid motion",\mvBubbles,[\len,0.55,\lo,1270,\ratio,2.14,\count,32,\spread,0.93,\size,0.036]);
+
+defs.(SynthDef(\fxSoda, { |seed=1, open=0.144, pressure=0.57, hz=1930|
+    var pair, out, tail, impulse, at, shape;
+    var tab, seal, crack, can, gas, air, bubbles, hiss;
+    RandSeed.ir(1,seed);
+    impulse = Impulse.ar(0);
+    at = { |t| DelayN.ar(impulse,4.5,t) };
+    shape = { |tr,a,d| Decay2.ar(tr,a,d) };
+    seal=at.(open);
+    tab=impulse+(at.(0.019)*0.45)+(seal*1.28)+(at.(open+0.036)*0.98)+(at.(open+0.141)*0.67);
+    can=Mix(Ringz.ar(tab,hz*[0.38,0.79,1.47,2.8,4.83],[0.092,0.044,0.057,0.061,0.033],[0.11,0.13,0.18,0.098,0.061]));
+    crack=(BPF.ar(WhiteNoise.ar,3280,1.17)*shape.(tab,0.00021,0.015)*1.37)+Ringz.ar(seal,395,0.064,0.31);
+    gas=EnvGen.ar(Env([0,1,0.51,0],[0.002,0.083,pressure],[-2,-2,-3]),seal);
+    air=HPF.ar(WhiteNoise.ar(1!2),1570+(gas*1109))*gas*0.72;
+    hiss=EnvGen.ar(Env([0,1,0],[0.055,1.87],[-3,-3]),seal);
+    bubbles=Mix.fill(5,{
+        var tr=Dust.ar(1738*hiss);
+        var f=TExpRand.ar(2000,11200,tr);
+        Pan2.ar(BPF.ar(WhiteNoise.ar,f,0.72)*shape.(tr,0.00008,0.004)*0.153,TRand.ar(-0.68,0.68,tr))
+    });
+    pair=Pan2.ar(can+crack,0.06)+air+bubbles+(HPF.ar(WhiteNoise.ar(1!2),5100)*hiss*0.067);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6700);
+    out = out + ((DelayC.ar(tail,0.05,[0.0071,0.0127]) + DelayC.ar(tail.reverse,0.05,[0.0218,0.0173],0.61)
+        + AllpassC.ar(tail,0.06,[0.0373,0.0431],0.23,0.57)) * 0.077);
+    out = HPF.ar(out,30) * 0.59;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[2.18,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("motion-soda-pop","Soda Pop","Liquids",\fxSoda,[\open,0.144, \pressure,0.57, \hz,1930]);
+
 add.("motion-sinkhole","Sinkhole","Liquid motion",\mvBubbles,[\len,2.19,\lo,910,\ratio,0.14,\count,18,\spread,0.54,\size,0.19]);
 add.("motion-thaw","Thaw","Liquid motion",\mvBubbles,[\len,1.04,\lo,1992,\ratio,0.36,\count,7,\spread,0.72,\size,0.072]);
 add.("motion-geyser","Geyser","Liquid motion",\mvBubbles,[\len,2.92,\lo,135,\ratio,15,\count,86,\spread,0.95,\size,0.095]);
-add.("motion-two-drops","Two Drops","Liquid motion",\mvBubbles,[\len,0.46,\lo,690,\ratio,1.62,\count,2,\spread,0.31,\size,0.17]);
+
+defs.(SynthDef(\fxDrops, { |seed=1, hz=1285, gap=0.364, ratio=1.29|
+    var pair, out, tail, impulse, at, shape;
+    var drop;
+    RandSeed.ir(1,seed);
+    impulse = Impulse.ar(0);
+    at = { |t| DelayN.ar(impulse,4.5,t) };
+    shape = { |tr,a,d| Decay2.ar(tr,a,d) };
+    drop={|tr,base,pan|
+        var f=base*(1+(0.31*(1-Decay.ar(tr,0.088))));
+        var cavity=SinOsc.ar(f,0,shape.(tr,0.0025,0.064));
+        var splat=BPF.ar(WhiteNoise.ar,3100,1.22)*shape.(tr,0.00027,0.021)*0.78;
+        var basin=Mix(Ringz.ar(tr,[520,719,2201],[0.034,0.059,0.042],[0.16,0.14,0.063]));
+        Pan2.ar(cavity+splat+basin,pan)
+    };
+    pair=drop.(impulse,hz,-0.14)+(drop.(at.(gap),hz*ratio,0.26)*0.76);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6700);
+    out = out + ((DelayC.ar(tail,0.05,[0.0071,0.0127]) + DelayC.ar(tail.reverse,0.05,[0.0218,0.0173],0.61)
+        + AllpassC.ar(tail,0.06,[0.0373,0.0431],0.23,0.57)) * 0.168);
+    out = HPF.ar(out,30) * 0.74;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[0.91,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("motion-two-drops","Two Drops","Liquid motion",\fxDrops,[\hz,1285, \gap,0.364, \ratio,1.29]);
 
 defs.(SynthDef(\mvHalo, { |seed=1, len=2, root=310, ratio=1.2, ring=0.15, rate=6, sweep=1|
     var cloud, dust, env, pos;
@@ -167,7 +219,33 @@ add.("motion-airlock","Airlock","Gated sweeps",\mvChop,[\len,2.23,\lo,1170,\hi,1
 add.("motion-rotor-surge","Rotor Surge","Gated sweeps",\mvChop,[\len,3.31,\lo,215,\hi,1200,\from,6,\to,41,\width,0.5,\turn,0.83]);
 add.("motion-grid-wipe","Grid Wipe","Gated sweeps",\mvChop,[\len,1.22,\lo,437,\hi,7450,\from,15,\to,15,\width,0.19,\turn,0.66]);
 add.("motion-fan-blades","Fan Blades","Gated sweeps",\mvChop,[\len,2.85,\lo,330,\hi,184,\from,21,\to,7,\width,0.49,\turn,2.56]);
-add.("motion-zip-pull","Zip Pull","Gated sweeps",\mvChop,[\len,0.3,\lo,1200,\hi,7800,\from,33,\to,76,\width,0.3,\turn,1.82]);
+
+defs.(SynthDef(\fxZip, { |seed=1, slow=43, fast=245, travel=0.46|
+    var pair, out, tail, impulse, at, shape;
+    var start, stop, clasp, open, speed, teeth, rasp, slide, friction;
+    RandSeed.ir(1,seed);
+    impulse = Impulse.ar(0);
+    at = { |t| DelayN.ar(impulse,4.5,t) };
+    shape = { |tr,a,d| Decay2.ar(tr,a,d) };
+    start=impulse+(at.(0.022)*0.8);
+    stop=at.(travel+0.054)+(at.(travel+0.081)*0.49);
+    clasp=Mix(Ringz.ar(start+stop,[660,1590,2780,4700,6700],[0.028,0.042,0.059,0.036,0.018],[0.15,0.09,0.16,0.12,0.085]));
+    open=EnvGen.ar(Env([0,0,0.61,1,0.72,0],[0.049,travel*0.07,travel*0.59,travel*0.29,travel*0.05]));
+    speed=EnvGen.ar(Env([slow,slow,fast,fast*0.84,slow*1.18],[0.049,travel*0.54,travel*0.33,travel*0.13],\exp));
+    teeth=Impulse.ar(speed*LFNoise2.ar(151,0.05,1))*open;
+    rasp=Mix(Ringz.ar(teeth,[1741,2912,3767,5817],[0.007,0.006,0.005,0.004],[0.119,0.085,0.142,0.092]));
+    slide=HPF.ar(WhiteNoise.ar,2940)*shape.(teeth,0.00016,0.007)*0.56;
+    slide=slide+Ringz.ar(teeth,3491,0.004,0.3)+(BPF.ar(teeth,2110,1.09)*1.07);
+    friction=BPF.ar(PinkNoise.ar,2140+(speed*9),1.46)*open*0.74;
+    pair=Pan2.ar(rasp+slide+friction+clasp,Line.kr(-0.49,0.41,travel));
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6700);
+    out = out + ((DelayC.ar(tail,0.05,[0.0071,0.0127]) + DelayC.ar(tail.reverse,0.05,[0.0218,0.0173],0.61)
+        + AllpassC.ar(tail,0.06,[0.0373,0.0431],0.23,0.57)) * 0.075);
+    out = HPF.ar(out,30) * 0.72;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[0.81,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("motion-zip-pull","Zip Pull","Fasteners",\fxZip,[\slow,43, \fast,245, \travel,0.46]);
 
 defs.(SynthDef(\mvBloom, { |seed=1, len=3, hz=165, second=1.5, third=2, drift=0.15, air=1, open=0.67|
     var parts, env, cloud;
