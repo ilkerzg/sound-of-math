@@ -423,4 +423,530 @@ defs.(SynthDef(\fxPour, { |seed=1, hz=426, len=2.46, lift=1.83|
     Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[3.31,0.086],[0,-4]),doneAction:2) * 0.88);
 }));
 add.("foley-glass-fill","Pour Into Glass","Liquids",\fxPour,[\hz,426, \len,2.46, \lift,1.83]);
+
+defs.(SynthDef(\fxSlate, { |seed=1, gap=0.0042, wood=351|
+    var pair, out, tail, hit, tap, bell;
+    var slap, hinge, timber, edge, room;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    tap = { |tr,a,d| Decay2.ar(tr,a,d) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    slap = hit.(0.012) + hit.(0.012+gap)*0.78;
+    hinge = hit.(0.002)*0.13 + (hit.(0.049)*0.067);
+    timber = bell.(slap,wood*[0.63,1,1.64,2.91,5.37],[0.084,0.1,0.062,0.035,0.017],[0.18,0.27,0.23,0.21,0.13]);
+    edge = HPF.ar(WhiteNoise.ar,1120)*tap.(slap,0.00012,0.024)*2.73;
+    edge = edge + bell.(hinge,[2150,3970,7301],[0.12,0.11,0.04],[0.69,0.52,0.32]);
+    edge = edge + (BPF.ar(WhiteNoise.ar,1170,1.5)*tap.(slap,0.0003,0.042)*1.77);
+    room = FreeVerb.ar(timber+edge,1,0.43,0.67);
+    pair = Pan2.ar(timber+edge,0.02)+(DelayC.ar(room,0.1,[0.016,0.032])*0.66);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.39);
+    out = HPF.ar(out,32) * 0.54;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[0.76,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-clapperboard","Clapperboard","Film gear",\fxSlate,[\gap,0.0042, \wood,351]);
+
+defs.(SynthDef(\fxProjector, { |seed=1, fps=24, blades=3|
+    var pair, out, tail, hit, tap, bell, env;
+    var speed, pull, second, motor, whir, frame, rollers, snap, run;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    tap = { |tr,a,d| Decay2.ar(tr,a,d) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    env = { |v,t,c| EnvGen.ar(Env(v,t,c)) };
+    speed = env.([0.32,1.014,1,1,0.07],[0.243,0.091,2.63,0.51],[-2,-1,0,2])*LFNoise2.ar(8,0.006,1);
+    run = env.([0,1,1,0],[0.13,2.92,0.43],[0,0,-1]);
+    snap = hit.(0.003) + (hit.(3.033)*0.7);
+    pull = Impulse.ar(fps*speed);
+    second = DelayC.ar(pull,0.045,0.44/(fps*speed.max(0.36)));
+    frame = ((pull + (second*0.58))*LFNoise2.ar(29,0.19,1)*run)+(snap*1.55);
+    rollers = bell.(frame,[247,512,873,1767,3910],[0.063,0.042,0.031,0.02,0.011],[0.06,0.13,0.24,0.18,0.12]);
+    whir = BPF.ar(WhiteNoise.ar,2914,1.29)*(tap.(frame,0.0002,0.009)+0.026)*1.25;
+    motor = SinOsc.ar(fps*blades*speed,0,0.09)+Saw.ar(fps*6*speed,0.031);
+    pair = Pan2.ar(rollers+whir,-0.09) + Pan2.ar((motor+LPF.ar(PinkNoise.ar,1450)*0.27)*run,0.18);
+    pair = pair*env.([1,1,0],[3.32,0.19],[0,-4]);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.16);
+    out = HPF.ar(out,32) * 0.76;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[3.75,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-film-projector","16 mm Projector","Film gear",\fxProjector,[\fps,24, \blades,3]);
+
+defs.(SynthDef(\fxFlash, { |seed=1, low=3650, high=9160, len=1.45|
+    var pair, out, tail, hit, tap, bell, env;
+    var pop, circuit, gate, hz, coil, stop;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    tap = { |tr,a,d| Decay2.ar(tr,a,d) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    env = { |v,t,c| EnvGen.ar(Env(v,t,c)) };
+    pop = hit.(0.002);
+    stop = hit.(len+0.079);
+    circuit = bell.(pop+(stop*0.13),[397,882,2140,4738],[0.067,0.058,0.039,0.025],[0.5,0.46,0.31,0.15]);
+    circuit = circuit + (HPF.ar(WhiteNoise.ar,1770)*tap.(pop,0.0001,0.054)*1.68);
+    hz = env.([low,high],[len],[-1.26])*LFNoise2.ar(114,0.0018,1);
+    gate = env.([0,0,1,0.37,0],[0.038,0.053,len-0.082,0.023],[0,0,-1,-4]);
+    coil = SinOsc.ar(hz,SinOsc.ar(hz*0.5,0,0.26),0.062)*gate;
+    coil = coil + (BPF.ar(WhiteNoise.ar,hz,0.44)*gate*0.049);
+    pair = Pan2.ar(circuit,-0.07)+Pan2.ar(coil,0.14);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.074);
+    out = HPF.ar(out,32) * 0.64;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[2.03,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-flash-recycle","Flash Recharge","Film gear",\fxFlash,[\low,3650, \high,9160, \len,1.45]);
+
+defs.(SynthDef(\fxVHS, { |seed=1, motor=132, travel=0.74|
+    var pair, out, tail, hit, tap, bell, env;
+    var latch, turn, door, stop, spin, gear, body, teeth, rattle;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    tap = { |tr,a,d| Decay2.ar(tr,a,d) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    env = { |v,t,c| EnvGen.ar(Env(v,t,c)) };
+    latch = hit.(0.008)+(hit.(0.071)*0.48);
+    turn = travel+0.18;
+    door = hit.(turn)+(hit.(turn+0.044)*0.66);
+    stop = hit.(turn+0.37)+(hit.(turn+0.403)*0.44)+(hit.(turn+0.49)*0.23);
+    spin = env.([0,0,1,0.88,0.48,1.18,1.06,0],[0.07,0.04,0.098,travel-0.18,0.146,0.065,0.263,0.087],[0,0,-3,1,-2,-1,0,3]);
+    gear = motor*spin*LFNoise2.ar(27,0.02,1);
+    teeth = Impulse.ar(gear*0.43)*spin;
+    body = bell.(latch+door+(stop*1.2)+(teeth*0.33),[118,272,570,833,1920],[0.137,0.09,0.043,0.057,0.018],[0.28,0.47,0.36,0.21,0.22]);
+    rattle = BPF.ar(WhiteNoise.ar,2720,1.23)*(tap.(latch+door+stop,0.001,0.06)+(spin*0.32))*0.71;
+    pair = Pan2.ar(body+(rattle*env.([1,1,0],[1.38,0.095],[0,-2])),0.08) + Pan2.ar(BPF.ar(PinkNoise.ar,710,1.31)*spin*0.83,0.28);
+    pair = pair+Pan2.ar((LPF.ar(VarSaw.ar(gear+15,0,0.24),903)*0.155+SinOsc.ar(gear*4,0,0.039))*spin,-0.21);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.12);
+    out = HPF.ar(out,32) * 0.77;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[1.92,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-vhs-eject","VHS Tape Eject","Film gear",\fxVHS,[\motor,132, \travel,0.74]);
+
+defs.(SynthDef(\fxTeacup, { |seed=1, rim=1694, period=0.37|
+    var pair, out, tail, hit, tap, bell, env;
+    var tr, cup, spoon, splash, scrape, whorl, lift, glint;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    tap = { |tr,a,d| Decay2.ar(tr,a,d) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    env = { |v,t,c| EnvGen.ar(Env(v,t,c)) };
+    tr = Mix.fill(6,{ |i|
+        hit.(period*i+Rand(0.007,0.051))*Rand(0.41,0.77) + (hit.(period*(i+0.475)+Rand(0.002,0.058))*Rand(0.045,0.49))
+    });
+    lift = hit.(period*6.15)+(hit.(period*6.67)*0.71);
+    whorl = SinOsc.ar(period.reciprocal,0,0.5,0.5);
+    scrape = Dust.ar(172)*env.([0,1,1,0],[0.01,1.99,0.25],[0,0,-3])*(whorl+0.23)*0.049;
+    cup = bell.(tr+lift+scrape,rim*[1,1.008,1.92,2.984],[0.38,0.3,0.161,0.108],[0.21,0.21,0.15,0.085]);
+    spoon = bell.(tr+lift,[3780,6250,8565],[0.12,0.06,0.029],[0.18,0.1,0.064]);
+    glint = BPF.ar(WhiteNoise.ar,4530,1.1)*tap.(tr+lift,0.00019,0.018)*0.41;
+    splash = BPF.ar(PinkNoise.ar,530+(whorl*680),0.71)*(whorl+0.52)*0.68;
+    splash = splash*env.([0,1,0.8,0],[0.13,1.85,0.38],[-2,0,-2]);
+    pair = Pan2.ar(cup,-0.07)+Pan2.ar(spoon+glint+splash,(whorl-0.5)*0.44);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.113);
+    out = HPF.ar(out,32) * 0.71;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[3.42,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-teacup-stir","Spoon Stirring Tea","Kitchen",\fxTeacup,[\rim,1694, \period,0.37]);
+
+defs.(SynthDef(\fxKettle, { |seed=1, start=1180, top=2070, rise=1.82|
+    var pair, out, tail, hit, bell, env;
+    var pressure, steam, pitch, trill, tone, breath, lid;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    env = { |v,t,c| EnvGen.ar(Env(v,t,c)) };
+    pressure = env.([0,0.27,0.94,1,0.82,0],[0.18,rise,0.7,0.26,0.39],[-2,1,0,0,-3]);
+    trill = SinOsc.ar(7.8+LFNoise2.ar(13,1.72),0,0.006,1)*LFNoise2.ar(52,0.004,1);
+    pitch = (start+((top-start)*pressure.sqrt))*trill;
+    tone = SinOsc.ar(pitch,SinOsc.ar(pitch*0.998,0,0.15))*0.23;
+    tone = tone + SinOsc.ar(pitch*2.011,0,0.033) + SinOsc.ar(pitch*0.501,0,0.033);
+    steam = BPF.ar(WhiteNoise.ar,pitch,0.1)*0.57 + (HPF.ar(PinkNoise.ar,2870)*0.52);
+    breath = BPF.ar(WhiteNoise.ar,4480,1)*0.153 + (LPF.ar(PinkNoise.ar,480)*0.46);
+    lid = bell.(hit.(rise+1.102),[752,2160,4930],[0.105,0.125,0.03],[0.036,0.04,0.03]);
+    pair = Pan2.ar((tone*pressure.pow(3))+(steam*pressure),-0.04);
+    pair = pair+Pan2.ar((breath*pressure.sqrt)+lid,0.26);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.172);
+    out = HPF.ar(out,32) * 0.91;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[3.66,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-kettle-whistle","Kettle Whistle","Kitchen",\fxKettle,[\start,1180, \top,2070, \rise,1.82]);
+
+defs.(SynthDef(\fxToast, { |seed=1, travel=0.113, spring=284|
+    var pair, out, tail, hit, tap, bell;
+    var latch, stop, toast, tray, ping, tension, push;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    tap = { |tr,a,d| Decay2.ar(tr,a,d) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    latch = hit.(0.005)+(hit.(0.027)*0.36);
+    stop = hit.(travel)+(hit.(travel+0.019)*0.72)+(hit.(travel+0.056)*0.3);
+    toast = hit.(travel+0.21)+(hit.(travel+0.263)*0.46);
+    tray = bell.(latch+stop,[147,282,691,1512,4032],[0.149,0.117,0.095,0.06,0.027],[0.13,0.24,0.18,0.22,0.19]);
+    ping = bell.(stop,spring*[1.03,2.27,3.14,4.83],[0.48,0.47,0.36,0.3],[0.031,0.062,0.057,0.085]);
+    tension = SinOsc.ar(spring*(1+(tap.(latch,0.005,0.42)*1.34)),0,tap.(latch,0.003,0.23)*0.036);
+    push = BPF.ar(WhiteNoise.ar,1119,1.52)*tap.(latch,0.03,0.18)*0.96;
+    push = push+(BPF.ar(WhiteNoise.ar,2790,1.31)*tap.(stop+toast,0.001,0.073)*1.26);
+    tray = tray+bell.(Dust.ar(184)*tap.(stop+latch,0.004,0.24),[717,1964,2711,4614],[0.134,0.119,0.08,0.05],[0.27,0.29,0.26,0.19]);
+    pair = Pan2.ar(tray+push,0.08)+Pan2.ar(ping+tension,-0.16);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.143);
+    out = HPF.ar(out,32) * 0.71;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[1.26,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-toaster-pop","Toaster Spring","Kitchen",\fxToast,[\travel,0.113, \spring,284]);
+
+defs.(SynthDef(\fxMicrowave, { |seed=1, hz=2460, gap=0.49, beep=0.26|
+    var pair, out, tail, hit, bell, env;
+    var cutoffTime, fan, latch, alarm, gate, piezo;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    env = { |v,t,c| EnvGen.ar(Env(v,t,c)) };
+    cutoffTime = 0.415;
+    fan = LPF.ar(PinkNoise.ar,771)*0.74 + SinOsc.ar([60,120],0,[0.09,0.16]).sum;
+    fan = fan * env.([0,1,1,0],[0.051,0.218,0.37],[0,0,-3]);
+    latch = bell.(hit.(0.277),[218,705,1628],[0.097,0.074,0.032],[0.27,0.18,0.13]);
+    alarm = Mix.fill(3,{ |i| hit.(cutoffTime+(i*gap)) });
+    gate = LagUD.ar(Trig1.ar(alarm,beep),0.012,0.061);
+    piezo = (SinOsc.ar(hz,0,0.29)+SinOsc.ar(hz*2,0,0.031)+SinOsc.ar(hz*3,0,0.017))*gate;
+    pair = Pan2.ar(fan+latch,0.03)+Pan2.ar(piezo,-0.08);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.16);
+    out = HPF.ar(out,32) * 0.75;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[2.25,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-microwave-done","Microwave Done","Kitchen",\fxMicrowave,[\hz,2460, \gap,0.49, \beep,0.26]);
+
+defs.(SynthDef(\fxBikeBell, { |seed=1, hz=1357, gap=0.183, beat=9|
+    var pair, out, tail, hit, tap, bell;
+    var press, release, striker, bowl, edge, lever;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    tap = { |tr,a,d| Decay2.ar(tr,a,d) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    press = hit.(0.014)+(hit.(0.041)*0.47);
+    release = hit.(gap)+(hit.(gap+0.021)*0.58);
+    striker = press+(release*0.89)+(hit.(gap*2.57)*0.76)+(hit.(gap*3.49)*0.53);
+    bowl = bell.(striker,[hz,hz+beat,hz*1.982,hz*2.69,hz*2.705,hz*4.116],[1.46,1.28,0.82,0.97,0.78,0.44],[0.18,0.13,0.07,0.16,0.157,0.076]);
+    edge = BPF.ar(WhiteNoise.ar,5360,1.02)*tap.(striker,0.0001,0.019)*0.49;
+    lever = bell.(hit.(0.001)+hit.(gap+0.052),[399,761,2146],[0.053,0.031,0.019],[0.12,0.092,0.086]);
+    pair = Pan2.ar(bowl+edge,-0.065)+Pan2.ar(lever,0.23);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.144);
+    out = HPF.ar(out,32) * 0.74;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[2.24,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-bicycle-bell","Bicycle Bell","Street",\fxBikeBell,[\hz,1357, \gap,0.183, \beat,9]);
+
+defs.(SynthDef(\fxHub, { |seed=1, teeth=36, start=1.68, finish=0.21|
+    var pair, out, tail, hit, tap, bell, env;
+    var speed, click, rim, pawl, road, wheel, stop;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    tap = { |tr,a,d| Decay2.ar(tr,a,d) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    env = { |v,t,c| EnvGen.ar(Env(v,t,c)) };
+    speed = XLine.ar(start,finish,3.16);
+    wheel = SinOsc.ar(speed,0,0.23,0.77);
+    stop = hit.(3.143);
+    click = Impulse.ar(speed*teeth)*wheel*LFNoise0.ar(132,0.17,1);
+    click = click*env.([0.44,1,1,0],[0.021,3.04,0.076],[0,0,-3]);
+    pawl = click+(DelayN.ar(click,0.01,0.00168)*0.63)+(stop*1.18);
+    rim = bell.(pawl,[677,1720,2501,4377,7560],[0.028,0.025,0.016,0.014,0.007],[0.12,0.22,0.171,0.076,0.064]);
+    road = BPF.ar(PinkNoise.ar,615,1.13)*speed*0.12*env.([0,1,1,0],[0.07,2.73,0.35],[0,0,-2]);
+    pair = Pan2.ar(HPF.ar(WhiteNoise.ar,2650)*tap.(pawl,0.0001,0.006)*0.51+rim,-0.1)+Pan2.ar(road,0.3);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.096);
+    out = HPF.ar(out,32) * 0.92;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[3.52,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-freewheel","Bicycle Freewheel","Street",\fxHub,[\teeth,36, \start,1.68, \finish,0.21]);
+
+defs.(SynthDef(\fxParking, { |seed=1, hz=1216, gap=0.594, ratio=0.776|
+    var pair, out, tail, hit, env;
+    var pulses, hold, gate, beep, hum;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    env = { |v,t,c| EnvGen.ar(Env(v,t,c)) };
+    pulses = Mix.fill(8,{|i| hit.(gap*(1-ratio.pow(i))/(1-ratio)) });
+    hold = hit.(gap*(1-ratio.pow(8))/(1-ratio));
+    gate = LagUD.ar(Trig1.ar(pulses,0.078)+Trig1.ar(hold,0.705),0.011,0.052);
+    beep = SinOsc.ar(hz,0,0.26)+SinOsc.ar(hz*2,0,0.068)+SinOsc.ar(hz*3,0,0.025);
+    hum = LPF.ar(PinkNoise.ar,263)*0.26*env.([0,1,1,0],[0.078,2.53,0.34],[0,0,-4]);
+    pair = Pan2.ar(beep*gate,0.13)+Pan2.ar(hum,-0.24);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.084);
+    out = HPF.ar(out,32) * 0.8;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[3.3,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-parking-sensor","Parking Sensor","Street",\fxParking,[\hz,1216, \gap,0.594, \ratio,0.776]);
+
+defs.(SynthDef(\fxRailHorn, { |seed=1, speed=37, range=11, at=1.93|
+    var pair, out, tail, tap, env;
+    var x, distance, radial, ratio, blast, horns, track, wheels, pan;
+    RandSeed.ir(1,seed);
+    tap = { |tr,a,d| Decay2.ar(tr,a,d) };
+    env = { |v,t,c| EnvGen.ar(Env(v,t,c)) };
+    x = Line.ar(0,4.3,4.3)-at;
+    distance = ((x*speed).squared+range.squared).sqrt;
+    radial = speed.squared*x/distance;
+    ratio = 343/(343+radial);
+    pan = (x*speed/distance)*0.8;
+    blast = env.([0,0.71,0.7,0,0,1,1,0],[0.091,0.52,0.116,0.196,0.114,1.4,0.19],[-3,0,-1,0,-3,0,-1]);
+    horns = Mix.fill(4,{|i|
+        var f=[246.9,311.1,370,415.3][i]*ratio*LFNoise2.ar(27,0.0016,1);
+        var reed=Pulse.ar(f,0.274+LFNoise2.ar(36,0.025),0.23);
+        (BPF.ar(reed,820,1.25)+SinOsc.ar(f,0,0.116))*LFNoise2.ar(23,0.054,1)
+    });
+    track = ((range/distance).pow(0.71));
+    wheels = BPF.ar(PinkNoise.ar,307,1.64)+BPF.ar(WhiteNoise.ar,1670,1.5,0.25);
+    wheels = wheels*(0.27+tap.(Impulse.ar(6.9),0.001,0.11))*env.([0,1,1,0],[1.56,1.04,1.39],[3,0,-3]);
+    pair = Pan2.ar(LPF.ar(horns,1320+(track*3600))*blast*track,pan);
+    pair = pair+Pan2.ar(wheels*0.57,pan*0.48)+FreeVerb2.ar(pair[0],pair[1],1,0.89,0.58,0.33);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.165);
+    out = HPF.ar(out,32) * 0.54;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[4.24,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-train-horn","Passing Train Horn","Street",\fxRailHorn,[\speed,37, \range,11, \at,1.93]);
+
+defs.(SynthDef(\fxCoinSpin, { |seed=1, rate=5.35, span=2.19, rim=5119|
+    var pair, out, tail, hit, tap, bell, env;
+    var drop, settle, speed, phase, wobble, rimHits, brass, desk, scrape;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    tap = { |tr,a,d| Decay2.ar(tr,a,d) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    env = { |v,t,c| EnvGen.ar(Env(v,t,c)) };
+    drop = hit.(0.007)+(hit.(0.077)*0.28);
+    settle = hit.(span)+(hit.(span+0.029)*0.44);
+    phase = Line.ar(0,1,span);
+    speed = rate/(1-(phase*0.969));
+    wobble = Impulse.ar(speed)*env.([0,0.28,0.43,0],[0.12,span-0.221,0.101],[0,0,-1])*LFNoise2.ar(41,0.13,1);
+    rimHits = drop+wobble+(settle*0.65);
+    brass = bell.(rimHits,rim*[0.706,1,1.49,2.2],[0.052,0.071,0.032,0.026],[0.11,0.2,0.135,0.08]);
+    desk = bell.(rimHits,[304,573,1200],[0.061,0.038,0.029],[0.12,0.119,0.083]);
+    scrape = BPF.ar(WhiteNoise.ar,4020,1.42)*(tap.(rimHits,0.00013,0.021)+(phase*(1-phase)*0.233));
+    pair = Pan2.ar(brass+desk+(scrape*1.13),SinOsc.ar(speed,0,0.12));
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.135);
+    out = HPF.ar(out,32) * 0.66;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[2.96,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-coin-spin","Spinning Coin","Tabletop",\fxCoinSpin,[\rate,5.35, \span,2.19, \rim,5119]);
+
+defs.(SynthDef(\fxCuckoo, { |seed=1, hz=836, interval=3, repeat=0.954|
+    var pair, out, tail, hit, bell;
+    var open, close, strike, first, second, call, air, click;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    open = hit.(0.005)+(hit.(0.08)*0.51);
+    close = hit.((repeat*2)+0.12)+(hit.((repeat*2)+0.15)*0.48);
+    strike = hit.(0.168)+hit.(0.168+repeat);
+    first = LagUD.ar(Trig1.ar(strike,0.151),0.074,0.132);
+    second = LagUD.ar(Trig1.ar(DelayN.ar(strike,0.45,0.231),0.282),0.088,0.16);
+    call = SinOsc.ar(hz*(0.965+(first*0.035)),0,first);
+    call = call+SinOsc.ar(hz*interval.neg.midiratio*(0.972+(second*0.028)),0,second);
+    air = BPF.ar(WhiteNoise.ar,1650,0.66)*(first+second)*0.17;
+    click = bell.(open+close+(strike*0.26),[321,575,1857],[0.118,0.06,0.038],[0.41,0.2,0.14]);
+    pair = Pan2.ar(click+air,-0.11)+Pan2.ar((call*0.47)+(call.cubed*0.053),0.13);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.24);
+    out = HPF.ar(out,32) * 0.83;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[2.92,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-cuckoo-clock","Cuckoo Clock","Clockwork",\fxCuckoo,[\hz,836, \interval,3, \repeat,0.954]);
+
+defs.(SynthDef(\fxReferee, { |seed=1, hz=3040, rate=48, gap=0.367|
+    var pair, out, tail, env;
+    var blow, flutter, air, pitch, pea, tone;
+    RandSeed.ir(1,seed);
+    env = { |v,t,c| EnvGen.ar(Env(v,t,c)) };
+    blow = env.([0,1,0.82,0,0,1,0.94,0.83,0],[0.028,0.087,0.073,gap-0.188,0.036,0.23,0.465,0.102],[-1,0,-2,0,-1,0,0,-2]);
+    pea = rate*LFNoise2.ar(34,0.24,1)*blow.sqrt;
+    flutter = SinOsc.ar(pea,0,0.49,0.51).sqrt;
+    pitch = hz*(0.909+(0.091*blow))*LFNoise2.ar(110,0.009,1);
+    tone = SinOsc.ar(pitch,0,0.41)+SinOsc.ar(pitch*1.067,0,0.123)+SinOsc.ar(pitch*2,0,0.042);
+    air = BPF.ar(WhiteNoise.ar,pitch,0.33)*0.65 + (HPF.ar(PinkNoise.ar,1706)*0.34);
+    pair = Pan2.ar(((tone*flutter*blow)+air)*blow,0.03);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.24);
+    out = HPF.ar(out,32) * 0.56;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[1.76,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-referee-whistle","Referee Whistle","Sports",\fxReferee,[\hz,3040, \rate,48, \gap,0.367]);
+
+defs.(SynthDef(\fxWindup, { |seed=1, teeth=14, pace=9.6|
+    var pair, out, tail, hit, tap, bell, env;
+    var winding, speed, step, feet, ratchet, spring, stop, motor, body;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    tap = { |tr,a,d| Decay2.ar(tr,a,d) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    env = { |v,t,c| EnvGen.ar(Env(v,t,c)) };
+    winding = Mix.fill(2,{|j| Mix.fill(14,{|i|
+        hit.((i/teeth*0.308)+(j*0.502)+Rand(0,0.004))*Rand(0.34,0.89)
+    }) });
+    speed = XLine.ar(pace,3.1,2.4)*LFNoise2.ar(14,0.121,1);
+    feet = Impulse.ar(speed)*env.([1,1,0],[2.12,0.28],[0,-2]);
+    step = DelayN.ar(feet,1.2,1.094);
+    stop = hit.(3.446);
+    ratchet = winding+(DelayN.ar(winding,0.01,0.005)*0.43)+(step*1.12);
+    spring = bell.(ratchet,[890,1703,3109,4811],[0.043,0.026,0.025,0.012],[0.095,0.13,0.14,0.09]);
+    body = bell.(step+stop,[251,492,1364],[0.066,0.04,0.027],[0.15,0.092,0.08]);
+    motor = BPF.ar(WhiteNoise.ar,1840,0.87)*tap.(ratchet,0.0004,0.039)*0.82;
+    motor = motor+DelayN.ar((BPF.ar(PinkNoise.ar,speed*147,1.4)*0.61+Saw.ar(51*speed,0.012))*env.([0,1,0.68,0],[0.024,1.86,0.52],[0,0,-3]),1.2,1.094);
+    motor = motor+(BPF.ar(WhiteNoise.ar,3748,0.8)*tap.(DelayN.ar(step,0.1,0.053),0.0007,0.03)*0.37);
+    pair = Pan2.ar(spring+motor,Line.kr(-0.27,0.23,3.44))+Pan2.ar(body,ToggleFF.ar(step)*0.41-0.205);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.11);
+    out = HPF.ar(out,32) * 0.88;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[3.87,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-windup-toy","Wind-up Toy","Toys",\fxWindup,[\teeth,14, \pace,9.6]);
+
+defs.(SynthDef(\fxMatrix, { |seed=1, rate=563, scan=0.758|
+    var pair, out, tail, hit, tap, bell;
+    var head, dots, block, comb, paper, pins, gear, index, feed;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    tap = { |tr,a,d| Decay2.ar(tr,a,d) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    index = Mix.fill(3,{|i| hit.((scan+0.245)*i) });
+    head = LagUD.ar(Trig1.ar(index,scan),0.05,0.036);
+    block = (LFNoise0.ar(27).range(0.21,0.72)*LFPulse.ar(8.4,0,0.81,0.93,0.07))*LFNoise0.ar(1300,0.53,0.78);
+    pins = Impulse.ar(rate*LFNoise2.ar(17,0.012,1)*(1+(ToggleFF.ar(index)*0.125)))*head*block;
+    dots = pins+(DelayN.ar(pins,0.01,0.00079)*0.62);
+    comb = bell.(dots,[617,1450,3624,6014],[0.012,0.014,0.008,0.004],[0.16,0.173,0.157,0.121]);
+    feed = DelayN.ar(index,1.3,scan);
+    paper = BPF.ar(WhiteNoise.ar,2640,1.2)*(tap.(feed,0.021,0.179)*0.67+(head*0.094));
+    gear = VarSaw.ar(183+(head*52),0,0.26,0.062)*head;
+    gear = gear+(VarSaw.ar(347+(tap.(feed,0.02,0.22)*273),0,0.43,0.209)*tap.(feed,0.019,0.191));
+    gear = gear+bell.(feed+(index*0.59),[163,409,764],[0.111,0.079,0.05],[0.18,0.19,0.16]);
+    pair = Pan2.ar(comb+paper,LFTri.ar(0.5/(scan+0.245),3,0.41))+Pan2.ar(gear,0.06);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.113);
+    out = HPF.ar(out,32) * 0.65;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[3.24,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-dot-matrix","Dot Matrix Printer","Office",\fxMatrix,[\rate,563, \scan,0.758]);
+
+defs.(SynthDef(\fxScissors, { |seed=1, gap=0.421, blade=3261|
+    var pair, out, tail, hit, tap, bell, env;
+    var tr, slice, ends, pivot, edge, shears, stop;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    tap = { |tr,a,d| Decay2.ar(tr,a,d) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    env = { |v,t,c| EnvGen.ar(Env(v,t,c)) };
+    tr = hit.(0.001)+hit.(gap)+(hit.(gap*2.22)*0.89);
+    slice = env.([0,1,0.47,0,0,0.93,0.59,0,0,1,0.48,0],[0.075,0.048,0.013,gap-0.136,0.062,0.069,0.018,(gap*1.22)-0.149,0.064,0.051,0.017],[-1,0,-3,0,-1,0,-2,0,-1,0,-1]);
+    stop = DelayN.ar(tr,0.25,0.122);
+    ends = stop+(DelayN.ar(stop,0.05,0.006)*0.37);
+    pivot = bell.(ends,[421,1130,2420],[0.043,0.048,0.016],[0.058,0.05,0.07]);
+    edge = bell.(ends,[blade,blade*1.77,blade*2.6],[0.116,0.121,0.05],[0.058,0.042,0.036]);
+    shears = BPF.ar(WhiteNoise.ar,1760+(slice*4260),1.06)*slice*0.264;
+    shears = shears+(HPF.ar(WhiteNoise.ar,3860)*tap.(ends,0.0002,0.017)*0.57);
+    shears = shears+(BPF.ar(WhiteNoise.ar,3226,1.4)*tap.(DelayN.ar(tr,0.4,0.239),0.037,0.175)*0.39);
+    pair = Pan2.ar(shears+edge,Line.kr(-0.31,0.24,1.21))+Pan2.ar(pivot,0.015);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.1);
+    out = HPF.ar(out,32) * 0.68;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[1.65,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-scissors","Scissors Snipping","Office",\fxScissors,[\gap,0.421, \blade,3261]);
+
+defs.(SynthDef(\fxMeasure, { |seed=1, length=1.83, duration=0.758|
+    var pair, out, tail, hit, tap, bell, env;
+    var tr, speed, lock, endHit, ticks, slide, stop, rattle;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    tap = { |tr,a,d| Decay2.ar(tr,a,d) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    env = { |v,t,c| EnvGen.ar(Env(v,t,c)) };
+    lock = hit.(0.004);
+    tr = hit.(duration);
+    endHit = tr+(hit.(duration+0.037)*0.63)+(hit.(duration+0.063)*0.37);
+    speed = Line.ar(0,2*length/duration,duration);
+    ticks = Impulse.ar(speed/0.008)*LFNoise0.ar(927,0.39,0.57);
+    slide = BPF.ar(WhiteNoise.ar,1765+(speed*653),1.14)*0.256;
+    slide = slide + bell.(ticks,[791,1765,4286],[0.028,0.017,0.012],[0.081,0.093,0.048]);
+    slide = slide * env.([0,0.231,0.73,1,0],[0.042,duration*0.51,(duration*0.49)-0.044,0.012],[-3,1,1,-1]);
+    stop = bell.(endHit+(lock*0.56),[174,483,757,1847,3441],[0.133,0.079,0.047,0.051,0.034],[0.23,0.39,0.26,0.19,0.12]);
+    rattle = bell.(endHit,[1332,2329,7331],[0.294,0.239,0.072],[0.081,0.069,0.047]);
+    rattle = rattle+(BPF.ar(WhiteNoise.ar,3211,1.61)*tap.(endHit+lock,0.0004,0.03)*1.07);
+    pair = Pan2.ar(slide,Line.kr(-0.48,0.16,duration))+Pan2.ar(stop+rattle,0.16);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.1);
+    out = HPF.ar(out,32) * 0.62;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[1.53,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-tape-measure","Tape Measure Retract","Office",\fxMeasure,[\length,1.83, \duration,0.758]);
+
+defs.(SynthDef(\fxStapler, { |seed=1, travel=0.064, rebound=0.188|
+    var pair, out, tail, hit, tap, bell;
+    var press, drive, fold, arm, body, teeth, page, spring;
+    RandSeed.ir(1,seed);
+    hit = { |t| DelayN.ar(Impulse.ar(0),4.5,t) };
+    tap = { |tr,a,d| Decay2.ar(tr,a,d) };
+    bell = { |tr,hz,len,weights| Mix(Ringz.ar(tr,hz,len,weights)) };
+    press = hit.(0.006);
+    drive = hit.(travel);
+    fold = hit.(travel+0.012)+(hit.(travel+0.017)*0.45);
+    arm = hit.(travel+rebound)+(hit.(travel+rebound+0.027)*0.52)+(hit.(travel+rebound+0.046)*0.2);
+    body = bell.((press*0.21)+drive+(arm*0.39),[117,248,511,876],[0.117,0.085,0.054,0.026],[0.27,0.225,0.148,0.117]);
+    teeth = bell.(fold+(arm*0.39),[1540,2286,4143,7740],[0.051,0.073,0.029,0.012],[0.24,0.16,0.11,0.082]);
+    spring = bell.(arm,[749,1107,2670],[0.198,0.163,0.111],[0.079,0.067,0.07]);
+    page = BPF.ar(WhiteNoise.ar,1382,1.33)*tap.(press,0.016,0.116)*0.29;
+    page = page+(BPF.ar(WhiteNoise.ar,3900,1.15)*tap.(drive+fold+(arm*0.61),0.0001,0.047)*1.24);
+    pair = Pan2.ar(body+teeth,-0.035)+Pan2.ar(spring+page,0.11);
+    out = LeakDC.ar(pair);
+    tail = LPF.ar(out.reverse,6600);
+    out = out + ((DelayC.ar(tail,0.05,[0.0083,0.0131]) + DelayC.ar(tail.reverse,0.05,[0.0231,0.0187],0.62)
+        + AllpassC.ar(tail,0.06,[0.0313,0.0421],0.21,0.52)) * 0.12);
+    out = HPF.ar(out,32) * 0.73;
+    Out.ar(0,out.tanh * EnvGen.ar(Env([1,1,0],[0.81,0.086],[0,-4]),doneAction:2) * 0.88);
+}));
+add.("foley-stapler","Stapler","Office",\fxStapler,[\travel,0.064, \rebound,0.188]);
 }

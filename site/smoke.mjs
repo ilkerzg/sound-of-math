@@ -11,7 +11,7 @@ const root = new URL('./', import.meta.url);
 const all = JSON.parse(fs.readFileSync(new URL('public/catalog.json', root)));
 const hash = (b) => createHash('sha256').update(b).digest('hex');
 for (const [type, n] of Object.entries({
-  sfx: 216,
+  sfx: 236,
   instrument: 64,
   note: 12,
   rhythm: 5,
@@ -19,8 +19,11 @@ for (const [type, n] of Object.entries({
   assert.equal(search(all, { type }).total, n);
 for (const k of ['id', 'url', 'sha256'])
   assert.equal(new Set(all.map((r) => r[k])).size, all.length);
-assert.equal(all.length, 297);
-assert.equal(search(all, { group: 'Foley' }).total, 16);
+assert.equal(all.length, 317);
+assert.equal(search(all, { group: 'Foley' }).total, 36);
+assert.equal(search(all, { q: 'props' }).total, 20);
+assert.equal(search(all, { q: 'doppler' }).results[0].id, 'foley-train-horn');
+assert.equal(search(all, { family: 'Film gear' }).total, 4);
 assert.equal(search(all, { q: 'revised' }).total, 10);
 for (const r of all) {
   const model = equation(r);
@@ -43,7 +46,7 @@ for (const r of all) {
   assert(fs.existsSync(new URL('../' + r.source, root)));
 }
 console.log(
-  'Verified the identity, source, timing, sizes and hashes of all 297 WAVs.',
+  'Verified the identity, source, timing, sizes and hashes of all 317 WAVs.',
 );
 const cli = new Client({ name: 'sound-of-math-test', version: '1.0.0' });
 await cli.connect(

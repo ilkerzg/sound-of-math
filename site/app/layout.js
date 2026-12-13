@@ -7,7 +7,7 @@ import './styles.css';
 
 const title = 'Sound of Math';
 const description =
-  '216 sound effects, 64 instrument presets, 12 notes and 5 drum patterns. Stereo WAVs and SuperCollider code.';
+  '236 sound effects, 64 instrument presets, 12 notes and 5 drum patterns. Stereo WAVs and SuperCollider code.';
 
 export const metadata = {
   metadataBase: new URL('https://soundofmath.vercel.app'),

@@ -20,7 +20,7 @@ if __name__=='__main__':
     public=ROOT/'site/public'
     rows=json.loads((public/'catalog.json').read_text())
     for key in ['id','sha256','url']:
-        assert len({r[key] for r in rows})==len(rows)==297,key
+        assert len({r[key] for r in rows})==len(rows)==317,key
     for row in rows:
         path=public/row['url'].lstrip('/')
         assert abs(check(path)-row['duration'])<.00006,path

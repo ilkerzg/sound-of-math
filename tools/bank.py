@@ -128,7 +128,7 @@ def main():
     for key in ("id","url","sha256"):
         assert len({r[key] for r in catalog}) == len(catalog), f"Duplicate {key}"
     counts=Counter(r["type"] for r in catalog)
-    assert counts == dict(sfx=216,instrument=64,note=12,rhythm=5),counts
+    assert counts == dict(sfx=236,instrument=64,note=12,rhythm=5),counts
     (PUBLIC/"catalog.json").write_text(json.dumps(catalog,separators=(',',':'))+"\n")
     print(dict(counts),len(catalog),"unique files")
 

@@ -10,9 +10,9 @@ At 17.5 seconds, the lead starts to sound like a voice. Compare [glass](media/gl
 
 ## Sound library
 
-[All 297 sounds by category](#all-sounds) / [16 Foley effects](https://soundofmath.vercel.app/?q=foley) / [10 revised sounds](https://soundofmath.vercel.app/?q=revised)
+[All 317 sounds by category](#all-sounds) / [20 new effects](https://soundofmath.vercel.app/?q=props) / [36 Foley effects](https://soundofmath.vercel.app/?q=foley) / [10 revised sounds](https://soundofmath.vercel.app/?q=revised)
 
-[Play the library](https://soundofmath.vercel.app) or download the [WAV files](site/public/sounds). The [catalog](site/public/catalog.json) contains 216 sound effects, 64 instrument presets, 12 chromatic notes and 5 drum patterns. Each entry lists the synthesis parameters and source file.
+[Play the library](https://soundofmath.vercel.app) or download the [WAV files](site/public/sounds). The [catalog](site/public/catalog.json) contains 236 sound effects, 64 instrument presets, 12 chromatic notes and 5 drum patterns. Each entry lists the synthesis parameters and source file.
 
 To run the site locally, use Node.js 22 and npm.
 
@@ -59,7 +59,7 @@ Third-party tools and dependencies retain their own licenses. [SuperCollider](ht
 Each name links to the 24-bit stereo WAV. [Browse by sound and equation](https://soundofmath.vercel.app).
 
 <details>
-<summary>Foley SFX (16)</summary>
+<summary>Foley SFX (36)</summary>
 
 **Bounces**
 
@@ -70,6 +70,7 @@ Each name links to the 24-bit stereo WAV. [Browse by sound and equation](https:/
 
 - [Rolling Dice](site/public/sounds/foley-dice.wav) (1.28 s)
 - [Pool Break](site/public/sounds/foley-pool-break.wav) (2.21 s)
+- [Spinning Coin](site/public/sounds/foley-coin-spin.wav) (2.44 s)
 
 **Bells**
 
@@ -86,6 +87,7 @@ Each name links to the 24-bit stereo WAV. [Browse by sound and equation](https:/
 
 - [Clock Tick Tock](site/public/sounds/foley-clock.wav) (3.27 s)
 - [Typewriter Return](site/public/sounds/foley-typewriter.wav) (3.07 s)
+- [Cuckoo Clock](site/public/sounds/foley-cuckoo-clock.wav) (2.32 s)
 
 **Cameras**
 
@@ -100,6 +102,42 @@ Each name links to the 24-bit stereo WAV. [Browse by sound and equation](https:/
 **Liquids**
 
 - [Pour Into Glass](site/public/sounds/foley-glass-fill.wav) (3.09 s)
+
+**Film gear**
+
+- [Clapperboard](site/public/sounds/foley-clapperboard.wav) (0.83 s)
+- [16 mm Projector](site/public/sounds/foley-film-projector.wav) (3.54 s)
+- [Flash Recharge](site/public/sounds/foley-flash-recycle.wav) (1.69 s)
+- [VHS Tape Eject](site/public/sounds/foley-vhs-eject.wav) (1.61 s)
+
+**Kitchen**
+
+- [Spoon Stirring Tea](site/public/sounds/foley-teacup-stir.wav) (2.94 s)
+- [Kettle Whistle](site/public/sounds/foley-kettle-whistle.wav) (3.48 s)
+- [Toaster Spring](site/public/sounds/foley-toaster-pop.wav) (0.64 s)
+- [Microwave Done](site/public/sounds/foley-microwave-done.wav) (1.91 s)
+
+**Street**
+
+- [Bicycle Bell](site/public/sounds/foley-bicycle-bell.wav) (2.03 s)
+- [Bicycle Freewheel](site/public/sounds/foley-freewheel.wav) (3.37 s)
+- [Parking Sensor](site/public/sounds/foley-parking-sensor.wav) (3.26 s)
+- [Passing Train Horn](site/public/sounds/foley-train-horn.wav) (4.35 s)
+
+**Sports**
+
+- [Referee Whistle](site/public/sounds/foley-referee-whistle.wav) (1.38 s)
+
+**Toys**
+
+- [Wind-up Toy](site/public/sounds/foley-windup-toy.wav) (3.66 s)
+
+**Office**
+
+- [Dot Matrix Printer](site/public/sounds/foley-dot-matrix.wav) (3.04 s)
+- [Scissors Snipping](site/public/sounds/foley-scissors.wav) (1.43 s)
+- [Tape Measure Retract](site/public/sounds/foley-tape-measure.wav) (1.11 s)
+- [Stapler](site/public/sounds/foley-stapler.wav) (0.50 s)
 
 </details>
 

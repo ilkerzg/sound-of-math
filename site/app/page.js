@@ -35,9 +35,13 @@ const tabs = [
 ];
 const picks = [
   'inst-velvet',
+  'foley-coin-spin',
+  'foley-train-horn',
   'foley-ping-pong',
   'foley-telephone',
   'motion-silk-unfurl',
+  'foley-film-projector',
+  'foley-teacup-stir',
   'foley-typewriter',
   'foley-thunder',
   'motion-soda-pop',
@@ -60,6 +64,14 @@ const sounds = [
   ...bank.filter((s) => !picks.includes(s.id)),
 ];
 const previewTrimDb = {
+  fxMicrowave: -9,
+  fxCuckoo: -10,
+  fxReferee: -9,
+  fxKettle: -7,
+  fxParking: -12,
+  fxRailHorn: -4,
+  fxMatrix: -4,
+  fxBikeBell: -4,
   fxDesk: -2,
   fxDoorbell: -6,
   fxRing: -4,

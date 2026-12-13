@@ -4,7 +4,7 @@
 
 | Collection | Files | Source |
 | --- | ---: | --- |
-| Synthesized Foley | 16 | [Bounces, clocks, phones, liquids and outdoor sounds](../library/foley.scd) |
+| Synthesized Foley | 36 | [Film gear, kitchen, street, clocks, office and more](../library/foley.scd) |
 | Motion effects | 70 | [Sweeps, risers, passing tones and washes](../library/motion.scd) |
 | Interface effects | 65 | [Clicks, pops, cues and digital textures](../library/interface.scd) |
 | Material effects | 65 | [Glass, metal, fabric, water and other physical textures](../library/material.scd) |
@@ -16,11 +16,13 @@ The [offline player](../index.html) uses a separate set of examples. The film us
 
 ## Foley
 
-[Listen to the Foley set](https://soundofmath.vercel.app/?q=foley) or [compare the revised sounds](https://soundofmath.vercel.app/?q=revised). All 26 effects use oscillators, filtered noise and impulse responses synthesized in SuperCollider. They contain no field recordings.
+[Listen to the Foley set](https://soundofmath.vercel.app/?q=foley) or [compare the revised sounds](https://soundofmath.vercel.app/?q=revised). These effects use oscillators, filtered noise and impulse responses synthesized in SuperCollider. They contain no field recordings.
 
 In Ping Pong Bounce, the first gap is 388 ms. Each rebound reduces the gap to 78.2% of the previous one. To hear a longer rally, raise `bounce` slightly in the preset at the end of `fxPong` and run `python tools/bank.py --patch foley-ping-pong`. Keep the last bounce within the envelope.
 
-The HTTP filter `/api/sounds?group=Foley` lists the 16 new sounds. The existing ten keep their original IDs and paths. Use `node tools/catalog.mjs` after rendering to refresh the README list.
+In Passing Train Horn, four tones bend as the train moves past the listener. Set `speed` to 20 for a slower pass or increase `range` to place the track farther away. Run `python tools/bank.py --patch foley-train-horn` to hear the result.
+
+[Browse the 20 new effects](https://soundofmath.vercel.app/?q=props) or request `/api/sounds?q=props&limit=20`. Use `/api/sounds?group=Foley&limit=36` for all 36 Foley sounds. Use `node tools/catalog.mjs` after rendering to refresh the README list.
 
 ## Run the site
 

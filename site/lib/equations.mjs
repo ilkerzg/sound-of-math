@@ -20,6 +20,146 @@ const over = (n) => T`u=\min\left(\frac{t}{${fmt(n)}},1\right)`;
 const midiRatio = (base, index = 'n') =>
   T`f_{${index}}=${base}\cdot 2^{${index}/12}`;
 const voices = {
+  fxSlate: (p) =>
+    eq(
+      'Slate contact',
+      T`t_1=0.012,\quad t_2=t_1+${p.gap}`,
+      T`\Delta t=${fmt(1000 * p.gap)}\,\mathrm{ms}`,
+      `The slate closes in two closely spaced impacts. Both excite five wooden modes around ${hz(p.wood)}.`,
+    ),
+  fxProjector: (p) =>
+    eq(
+      'Film transport',
+      T`f_{\mathrm{pull}}=${p.fps}\,s(t)`,
+      T`f_{\mathrm{shutter}}=${p.blades} f_{\mathrm{pull}}`,
+      `At full speed the film advances ${p.fps} frames a second. The shutter has ${p.blades} blades, giving a nominal ${hz(p.fps * p.blades)} motor component.`,
+    ),
+  fxFlash: (p) =>
+    eq(
+      'Charging coil',
+      T`f_0=${p.low}+${p.high - p.low}\frac{1-e^{-1.26u}}{1-e^{-1.26}}`,
+      T`u=\min(t/${p.len},1)`,
+      `The flash fires first. Its recharge tone climbs to ${hz(p.high)} with a slight random pitch fluctuation.`,
+    ),
+  fxVHS: (p) =>
+    eq(
+      'Cassette transport',
+      T`t_{\mathrm{door}}=${p.travel}+0.18`,
+      T`t_{\mathrm{stop}}=t_{\mathrm{door}}+0.37`,
+      `A latch releases, the motor changes speed and the tray reaches its stop after ${ms(p.travel + 0.55)}.`,
+    ),
+  fxTeacup: (p) =>
+    eq(
+      'Spoon against china',
+      T`t_i=${p.period}i+\epsilon_i`,
+      T`7\leq 10^3\epsilon_i\leq 51`,
+      `Six passes produce a strong rim strike and a weaker return. Two final clinks mark the spoon lifting out.`,
+    ),
+  fxKettle: (p) =>
+    eq(
+      'Steam pressure',
+      T`f_0(t)=${p.start}+${p.top - p.start}\sqrt{P(t)}`,
+      T`A_{\mathrm{tone}}(t)\propto P(t)^3`,
+      `Steam noise starts before the whistle. Pressure P ranges from zero to one. Flutter varies the nominal pitch slightly.`,
+    ),
+  fxToast: (p) =>
+    eq(
+      'Carriage stop',
+      T`t_{\mathrm{stop}}=${p.travel}\,\mathrm{s}`,
+      T`t_{\mathrm{landing}}=t_{\mathrm{stop}}+0.21`,
+      `The tray hits its stop after ${ms(p.travel)}. The spring rings while the toast drops back onto the tray.`,
+    ),
+  fxMicrowave: (p) =>
+    eq(
+      'Piezo pulses',
+      T`t_i=0.415+${p.gap}i,\quad i=0,1,2`,
+      T`f_n=n\cdot ${p.hz},\quad n=1,2,3`,
+      `Three beeps last ${ms(p.beep)} each. Two weak harmonics accompany the main piezo tone as the fan winds down.`,
+    ),
+  fxBikeBell: (p) =>
+    eq(
+      'Bell beating',
+      T`f_1=${p.hz},\quad f_2=${fmt(p.hz + p.beat)}`,
+      T`f_{\mathrm{beat}}=|f_2-f_1|=${p.beat}\,\mathrm{Hz}`,
+      `Two slightly different bowl frequencies make the ring pulse. A second flick follows the first release.`,
+    ),
+  fxHub: (p) =>
+    eq(
+      'Freewheel ratchet',
+      T`r(t)=${p.start}\left(\frac{${p.finish}}{${p.start}}\right)^u`,
+      T`f_{\mathrm{click}}=${p.teeth}\,r(t)`,
+      `The hub slows from ${p.start} to ${p.finish} turns per second over 3.16 seconds. Each revolution passes ${p.teeth} teeth. The normalized time u runs from zero to one.`,
+    ),
+  fxParking: (p) =>
+    eq(
+      'Parking cadence',
+      T`\Delta t_i=${p.gap}\cdot ${p.ratio}^i`,
+      T`t_n=${p.gap}\frac{1-${p.ratio}^n}{1-${p.ratio}}`,
+      `Eight short beeps get closer together. The last tone holds for 705 ms.`,
+    ),
+  fxRailHorn: (p) =>
+    eq(
+      'Passing horn',
+      T`f'=f\frac{343}{343+v_r}`,
+      T`v_r=\frac{${p.speed}^2\tau}{\sqrt{(${p.speed}\tau)^2+${p.range}^2}}`,
+      `Four horn pitches bend together. Time τ is measured from the closest pass at ${p.at} s. The track passes ${p.range} m away.`,
+    ),
+  fxCoinSpin: (p) =>
+    eq(
+      'Rim contacts',
+      T`r(t)=\frac{${p.rate}}{1-0.969u}`,
+      T`u=\min(t/${p.span},1)`,
+      `The coin wobbles faster as it falls flat. Two last impacts end the spin after ${p.span} seconds.`,
+    ),
+  fxCuckoo: (p) =>
+    eq(
+      'Two bellows',
+      T`f_2=${p.hz}\cdot 2^{-${p.interval}/12}`,
+      T`f_2\approx ${fmt(p.hz * 2 ** (-p.interval / 12))}\,\mathrm{Hz}`,
+      `The second pipe is ${p.interval} semitones lower. Each pair repeats after ${ms(p.repeat)}. The wooden door closes after the second call.`,
+    ),
+  fxReferee: (p) =>
+    eq(
+      'Pea flutter',
+      T`r(t)=${p.rate}\sqrt{B(t)}\,(1+\epsilon)`,
+      T`f(t)\approx ${p.hz}\,(0.909+0.091B(t))`,
+      `Air pressure B drives the whistle pitch and the flutter of the pea. Random variation ε reaches 24% in either direction.`,
+    ),
+  fxWindup: (p) =>
+    eq(
+      'Ratchet teeth',
+      T`t_{ij}=\frac{0.308i}{${p.teeth}}+0.502j+\epsilon`,
+      T`0\leq i<14,\quad j=0,1`,
+      `Two turns of the key wind the spring. Each tooth has up to four milliseconds of timing variation. Footsteps slow as the spring unwinds.`,
+    ),
+  fxMatrix: (p) =>
+    eq(
+      'Print head',
+      T`t_i=i\,(${p.scan}+0.245)`,
+      T`f_{\mathrm{pins}}\approx ${p.rate}(1+0.125q)`,
+      `Three passes alternate between two pin rates. The switch q changes between zero and one at each pass. Paper advances during the pause.`,
+    ),
+  fxScissors: (p) =>
+    eq(
+      'Blade contact',
+      T`t_i\in\{0,${p.gap},${fmt(p.gap * 2.22)}\}`,
+      T`t_{\mathrm{close}}=t_i+0.122`,
+      `Each cut starts with a short scraping sound. The blades touch 122 ms later and open again after the click.`,
+    ),
+  fxMeasure: (p) =>
+    eq(
+      'Retracting strip',
+      T`v(t)=\frac{2L}{T^2}t,\quad 0\leq t\leq T`,
+      T`f_{\mathrm{ticks}}=\frac{v(t)}{0.008}`,
+      `A ${p.length} m strip winds back over ${p.duration} s. The model gives each 8 mm of travel one tick before the hook hits the case.`,
+    ),
+  fxStapler: (p) =>
+    eq(
+      'Stapler linkage',
+      T`t_{\mathrm{drive}}=${p.travel}`,
+      T`t_{\mathrm{return}}=t_{\mathrm{drive}}+${p.rebound}`,
+      `The staple bends against the base 12 ms after the drive. The lever rebounds ${ms(p.rebound)} after the drive.`,
+    ),
   fxPong: (p) =>
     eq(
       'Bounce intervals',
