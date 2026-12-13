@@ -1,0 +1,11 @@
+{
+  "name": "diffraction-film",
+  "private": true,
+  "description": "Offline equation typesetting and animation cues for Diffraction",
+  "engines": { "node": ">=20" },
+  "scripts": { "typeset": "node score.cjs" },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.81",
+    "mathjax-full": "3.2.2"
+  }
+}

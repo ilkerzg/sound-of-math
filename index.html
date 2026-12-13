@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sound of Math | Listening room</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      color-scheme: dark;
+      background: #06080d;
+      color: #f1f4fb;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 1250px;
+      padding: 0 5vw 85px;
+    }
+    header,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 27px 0;
+      border-bottom: 1px solid #31333b;
+      letter-spacing: 0.19em;
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    header span {
+      color: #c1c6d2;
+      letter-spacing: 0.09em;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(48px, 7vw, 84px);
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -0.055em;
+      margin: 17px 0 27px;
+    }
+    h2 {
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: -0.035em;
+    }
+    p {
+      color: #b1b9cb;
+      line-height: 1.55;
+      font-size: 16px;
+      max-width: 51ch;
+    }
+    .intro {
+      display: grid;
+      align-items: center;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 42px;
+      margin: 63px 0;
+    }
+    video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #000;
+      border: 1px solid #242b33;
+    }
+    section {
+      border-top: 1px solid #373a40;
+      padding: 32px 0 39px;
+    }
+    small {
+      color: #ffd18a;
+      text-transform: uppercase;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+    }
+    .listen {
+      display: grid;
+      grid-template-columns: 1fr 1.28fr;
+      align-items: center;
+      gap: 40px;
+    }
+    .listen p {
+      margin: 14px 0;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: 1px solid #333f53;
+      background: #101723;
+      padding: 12px 16px;
+      font-size: 15px;
+      transition: background 0.2s;
+      min-height: 46px;
+    }
+    button:hover {
+      background: #25354a;
+    }
+    button[aria-pressed='true'] {
+      background: #a8eaff;
+      color: #071019;
+      border-color: #a8eaff;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid #f5bf6f;
+      outline-offset: 4px;
+    }
+    .tabs {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .tabs button {
+      flex: 1;
+    }
+    audio {
+      width: 100%;
+      height: 42px;
+    }
+    #mode {
+      display: block;
+      min-height: 40px;
+      color: #afb8c6;
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 14px 0 0;
+    }
+    .bank {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 36px;
+    }
+    .bank h3 {
+      color: #a8eaff;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      font-size: 12px;
+      font-weight: 600;
+      margin: 7px 0 21px;
+    }
+    .sound {
+      background: transparent;
+      border: 0;
+      border-top: 1px solid #262c37;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 15px 6px;
+      text-align: left;
+    }
+    .sound em {
+      color: #9ca7ba;
+      font-size: 13px;
+      margin-left: auto;
+      font-style: normal;
+    }
+    .sound b {
+      color: #ffcc84;
+      font-size: 12px;
+      width: 12px;
+    }
+    .sound[aria-pressed='true'] {
+      background: #1f2c3a;
+      color: white;
+      border-color: #293c50;
+    }
+    a {
+      color: inherit;
+      text-decoration-color: #75849b;
+      text-underline-offset: 4px;
+    }
+    footer {
+      border-bottom: none;
+      border-top: 1px solid #31333b;
+      letter-spacing: 0.08em;
+      color: #bbc5d6;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 780px) {
+      .intro,
+      .listen,
+      .bank {
+        grid-template-columns: 1fr;
+        gap: 25px;
+      }
+      .intro {
+        margin: 37px 0;
+      }
+      .bank {
+        gap: 34px;
+      }
+      header {
+        font-size: 10px;
+        letter-spacing: 0.11em;
+      }
+      header span {
+        letter-spacing: 0;
+      }
+      .tabs button {
+        padding: 12px 6px;
+      }
+      footer {
+        font-size: 10px;
+      }
+    }
+  </style>
+  <header>Sound of Math <span>F♯ minor &nbsp; / &nbsp; 110 BPM</span></header>
+  <main>
+    <div class="intro">
+      <div>
+        <small>Listening room</small>
+        <h1>Diffraction</h1>
+        <p>
+          Watch the nine traces below the equations. Each one follows a
+          different part of the sound. Listen for the change from glass to a
+          vowel at 17.5 seconds.
+        </p>
+      </div>
+      <video
+        id="film"
+        controls
+        preload="none"
+        playsinline
+        poster="media/cover.jpg"
+        src="media/preview.mp4"
+        aria-label="Diffraction, the audiovisual score"
+      ></video>
+    </div>
+    <section class="listen">
+      <div>
+        <h2>Compare timbres</h2>
+        <p>
+          Switch between takes while the phrase plays. Only the mouth parameter changes.
+        </p>
+      </div>
+      <div>
+        <div class="tabs" id="tabs"></div>
+        <audio
+          id="voice"
+          controls
+          preload="metadata"
+          src="media/glass.mp3"
+          aria-label="Instrument comparison"
+        ></audio>
+        <span id="mode" aria-live="polite"
+          >m = 0.00 &nbsp;·&nbsp; A bright, struck tone with a short
+          attack.</span
+        >
+      </div>
+    </section>
+    <section id="bank" class="bank"></section>
+  </main>
+  <footer>
+    <a href="media/full.mp3">Full score</a
+    ><a href="audio/presets.scd">Preset code</a
+    ><a href="audio/effects.scd">Sound effects code</a
+    ><a href="Diffraction.scd">Diffraction.scd</a>
+  </footer>
+  <script>
+    const sample = new Audio(),
+      film = document.querySelector('#film'),
+      voice = document.querySelector('#voice');
+    const all = [sample, film, voice];
+    for (const current of all)
+      current.addEventListener('play', () =>
+        all.forEach((p) => {
+          if (p !== current) p.pause();
+        }),
+      );
+    const play = (p) =>
+      p.play().catch((err) => {
+        if (err.name !== 'AbortError')
+          document.querySelector('#mode').textContent =
+            'Cannot play the file. Keep the media folder beside index.html.';
+      });
+    const tabs = [
+      [
+        'glass',
+        'Glass',
+        'm = 0.00 · A bright, struck tone with a short attack.',
+      ],
+      [
+        'hybrid',
+        'Hybrid',
+        'm = 0.50 · The glass rings through a softer vowel.',
+      ],
+      [
+        'vowel',
+        'Vowel',
+        'm = 1.00 · The resonances move from a rounded vowel to an open one.',
+      ],
+    ];
+    let active = 'glass';
+    for (const [key, label, description] of tabs) {
+      const button = document.createElement('button');
+      button.textContent = label;
+      button.setAttribute('aria-pressed', key === active);
+      button.onclick = () => {
+        if (active !== key) {
+          const seek = voice.ended ? 0 : voice.currentTime;
+          voice.src = 'media/' + key + '.mp3';
+          voice.currentTime = seek;
+          active = key;
+          for (const b of document.querySelectorAll('#tabs button'))
+            b.setAttribute('aria-pressed', b === button);
+          document.querySelector('#mode').textContent = description;
+        }
+        play(voice);
+      };
+      document.querySelector('#tabs').append(button);
+    }
+    let current;
+    function refresh() {
+      for (const b of document.querySelectorAll('.sound')) {
+        const on = current === b && !sample.paused;
+        b.setAttribute('aria-pressed', on);
+        b.firstChild.textContent = on ? 'Ⅱ' : '▶';
+      }
+    }
+    for (const event of ['pause', 'ended', 'play'])
+      sample.addEventListener(event, refresh);
+    const bank = [
+      [
+        'Sound effects',
+        [
+          ['whoosh', 'Whoosh', 'Stereo sweep'],
+          ['click', 'Click', 'Interface'],
+          ['impact', 'Impact', 'Sub drop'],
+          ['shimmer', 'Shimmer', 'Six strikes'],
+          ['swell', 'Swell', 'Pink noise'],
+        ],
+      ],
+      [
+        'Drum patterns',
+        [
+          ['straight', 'Straight', '120 BPM'],
+          ['broken', 'Broken', '110 BPM'],
+          ['halftime', 'Half-time', '142 BPM'],
+          ['shuffle', 'Shuffle', '96 BPM'],
+          ['tresillo', 'Tresillo', '106 BPM'],
+        ],
+      ],
+      [
+        'Instruments',
+        [
+          ['pad', 'Pad', 'Chords'],
+          ['bass', 'Bass', 'Phase modulation'],
+          ['kick', 'Kick', 'Pitch fall'],
+          ['snare', 'Snare', 'Noise bursts'],
+          ['hats', 'Hats', 'High-pass'],
+          ['wood', 'Wood', 'Resonance'],
+        ],
+      ],
+    ];
+    for (const [heading, rows] of bank) {
+      const div = document.createElement('div'),
+        title = document.createElement('h3');
+      title.textContent = heading;
+      div.append(title);
+      for (const [key, name, info] of rows) {
+        const button = document.createElement('button');
+        button.className = 'sound';
+        button.innerHTML =
+          '<b aria-hidden="true">▶</b>' + name + '<em>' + info + '</em>';
+        button.setAttribute('aria-pressed', 'false');
+        button.dataset.key = key;
+        button.onclick = () => {
+          if (current === button && !sample.paused) {
+            sample.pause();
+            return;
+          }
+          current = button;
+          sample.src = 'media/' + key + '.mp3';
+          play(sample);
+        };
+        div.append(button);
+      }
+      document.querySelector('#bank').append(div);
+    }
+  </script>
+</html>

@@ -1,0 +1,425 @@
+const T = String.raw;
+const fmt = (n) => Number(n.toFixed(5));
+const hz = (n) => fmt(n) + ' Hz';
+const ms = (n) => fmt(1000 * n) + ' ms';
+const sw = {
+  straight: 0,
+  broken: 0.031,
+  halftime: 0,
+  shuffle: 0.083,
+  tresillo: 0,
+};
+const eq = (title, latex, detail, description) => ({
+  title,
+  latex,
+  detail,
+  description,
+});
+const ramp = (a, b) => T`${a}\left(\frac{${b}}{${a}}\right)^u`;
+const over = (n) => T`u=\min\left(\frac{t}{${fmt(n)}},1\right)`;
+const midiRatio = (base, index = 'n') =>
+  T`f_{${index}}=${base}\cdot 2^{${index}/12}`;
+const voices = {
+  mvVent: (p) =>
+    eq(
+      'Filter rise',
+      T`f_c(t)=${ramp(p.lo, p.hi)}`,
+      T`u=\frac{t}{${fmt(p.peak * p.len)}},\quad 0\le u\le1`,
+      `The band-pass center rises from ${hz(p.lo)} to ${hz(p.hi)} in ${ms(p.peak * p.len)}. It then sweeps back down to ${hz(p.lo * 1.24)}.`,
+    ),
+  mvPass: (p) =>
+    eq(
+      'Doppler shift',
+      T`f(t)=\frac{343\cdot ${p.hz}}{343+${p.speed}\,x/r}`,
+      T`x=${p.speed}(t-${fmt(p.len / 2)}),\quad r=\sqrt{x^2+${p.distance}^2}`,
+      `The source passes ${p.distance} m away at ${p.speed} m/s. Its pitch crosses ${hz(p.hz)} as it passes the listener.`,
+    ),
+  mvLift: (p) =>
+    eq(
+      'Pitch and pulse rate',
+      T`f(t)=${p.hz}\cdot ${p.ratio}^{u}`,
+      T`r(t)=${ramp(p.start, p.finish)},\quad u=t/${p.len}`,
+      `Over the first ${p.len} s, the pitch reaches ${hz(p.hz * p.ratio)} while the pulse rate moves from ${p.start} to ${p.finish} beats per second.`,
+    ),
+  mvRecall: (p) =>
+    eq(
+      'Bell partials',
+      T`f_n=nf(t)[1+${fmt(p.stretch * 0.17)}(n-1)]`,
+      T`f(t)=${ramp(fmt(p.hz * p.bend), p.hz)},\quad n=1,\ldots,8`,
+      `The eight tones spread apart as their index increases. Here u runs from 0 to 1 over ${ms(p.len - p.tail)} before the release.`,
+    ),
+  mvBubbles: (p) =>
+    eq(
+      'Drop pitch',
+      T`f(t)=c(t)[1-0.56D(t)]`,
+      T`c(t)=${p.lo}\cdot ${p.ratio}^{t/${p.len}}\cdot R`,
+      `Each trigger picks a log-uniform multiplier R from 0.56 to 1.61. As the decay signal D falls over ${ms(0.54 * p.size)}, the pitch rises toward the center frequency.`,
+    ),
+  mvHalo: (p) =>
+    eq(
+      'Resonance series',
+      T`f_i=${p.root}\cdot ${p.ratio}^{i}`,
+      T`g_i=\max(0,1-3|i/7-t/${p.len}|)`,
+      'Eight resonators, indexed 0 to 7, start with these base frequencies. The moving gate excites each in turn before a small pitch sweep.',
+    ),
+  mvBrake: (p) =>
+    eq(
+      'Spin-down',
+      T`f(t)=${ramp(p.hz, p.end)}(1+w)`,
+      T`w=${p.drift}\sin\phi(t),\quad u=t/${p.len}`,
+      'The carrier slows exponentially. The phase of the wobble oscillator advances at a rate that drops from 16 Hz to 1.2 Hz.',
+    ),
+  mvChop: (p) =>
+    eq(
+      'Pulse gate',
+      T`r(t)=${ramp(p.from, p.to)}`,
+      T`f_c(t)=${ramp(p.lo, p.hi)},\quad u=t/${p.len}`,
+      `The pulse rate and filter center move together. Each pulse stays high for ${fmt(p.width * 100)}% of its cycle.`,
+    ),
+  mvBloom: (p) =>
+    eq(
+      'Chord tuning',
+      T`f_i=${p.hz}\,r_i`,
+      T`r_i\in\{1,${p.second},${p.third}\}`,
+      `The three voices glide into this chord over ${ms(p.open * p.len)}. A separate formant sweep shapes their tone.`,
+    ),
+  mvTide: (p) =>
+    eq(
+      'Stereo motion',
+      T`p(t)=${p.width}\sin(2\pi\,${p.roll}\,t/${p.len}-1.57)`,
+      T`\tau=0.047\cdot ${p.len}=${fmt(0.047 * p.len)}\,\mathrm{s}`,
+      'A sine wave pans two noise bands. The delayed copy swaps the left and right channels.',
+    ),
+  uiContact: (p) =>
+    eq(
+      'Key resonances',
+      T`f_i=${p.hz}\,r_i`,
+      T`r_i\in\{1,1.76,3.08\}`,
+      `The first click mixes three sine tones. A quieter pair at ${hz(p.hz * 1.17)} and ${hz(p.hz * 2.53)} follows after ${ms(p.gap)}.`,
+    ),
+  uiBubble: (p) =>
+    eq(
+      'Pitch rise',
+      T`f(t)=${ramp(p.start, p.apex)}`,
+      T`u=t/${fmt(p.len * p.bend)},\quad 0\le u\le1`,
+      `The pitch reaches ${hz(p.apex)} in ${ms(p.len * p.bend)}, then falls to ${hz(p.end)}. A second oscillator modulates its phase.`,
+    ),
+  uiWheel: (p) =>
+    eq(
+      'Tick rate',
+      T`r(t)=${ramp(p.from, p.to)}`,
+      over(p.len),
+      `The interval between clicks is approximately 1/r seconds. Each click gets a new pitch between ${hz(p.hz * 0.91)} and ${hz(p.hz * 1.1)}.`,
+    ),
+  uiFelt: (p) =>
+    eq(
+      'Brush filters',
+      T`f_1(t)=${ramp(p.low, p.high)}`,
+      T`f_2=1.47f_1,\quad u=t/${p.len}`,
+      `Two filters follow the same sweep through pink noise. A 305 Hz tap arrives at ${ms(p.len * 0.81)}.`,
+    ),
+  uiCadence: (p) =>
+    eq(
+      'Chime pitches',
+      midiRatio(p.root),
+      T`n\in\{0,${p.middle},${p.last}\}`,
+      `These semitone offsets form a three-note phrase. The second note starts at ${ms(p.gap)} and the last at ${ms(p.gap * (1 + p.swing))}.`,
+    ),
+  uiMallet: (p) =>
+    eq(
+      'Second strike',
+      T`f_2=${p.hz}\cdot 2^{${p.step}/12}`,
+      T`r_i\in\{1,${p.shell},${fmt(p.shell * 1.62)}\}`,
+      `The second strike lands after ${ms(p.gap)}. Each strike excites three modes at its own pitch times the ratios shown.`,
+    ),
+  uiCrystal: (p) =>
+    eq(
+      'Stereo detuning',
+      T`f_i^{\pm}=${p.hz}\,r_i\pm ${fmt(p.drift / 2)}`,
+      T`r_i\in\{1,${p.ratio},${fmt(p.ratio + 1.42)},5.72\}`,
+      'Each side gets four partials. Opposite frequency offsets make the two sides drift in and out of phase.',
+    ),
+  uiBloom: (p) =>
+    eq(
+      'Chord intervals',
+      midiRatio(p.root),
+      T`n\in\{0,${p.third},${p.fifth},${p.top}\}`,
+      `Each pitch starts ${ms(p.gap)} after the previous one. The offsets are in semitones from ${hz(p.root)}.`,
+    ),
+  uiPacket: (p) =>
+    eq(
+      'Eight-step pitch sequence',
+      T`f_i=${p.hz}\cdot 2^{${p.span}n_i/12}`,
+      T`i=(N+${p.offset})\bmod 8`,
+      'N counts clock pulses. Index i selects a semitone offset from [0, 7, 3, 12, 0, 14, 10, 5]. The span scales that offset.',
+    ),
+  uiFray: (p) =>
+    eq(
+      'Sample and hold',
+      T`r(t)=${ramp(p.decim, p.end)}`,
+      over(p.len),
+      `The latch samples a changing tone at r Hz and holds the last value between pulses. A separate ${hz(p.clock)} clock sets the pitch changes.`,
+    ),
+  mtGlass: (p) =>
+    eq(
+      'Split resonance',
+      T`f_2=f_1+${p.split}`,
+      T`f_1=${p.hz}\,\mathrm{Hz},\quad f_2=${fmt(p.hz + p.split)}\,\mathrm{Hz}`,
+      `The first two of five partials beat against each other ${p.split} times per second. The other three fade faster.`,
+    ),
+  mtPlate: (p) =>
+    eq(
+      'Modal decay',
+      T`T_i=\frac{${p.life}}{1+0.19i}`,
+      T`i=0,\ldots,7`,
+      `Each metal mode decays faster than the one before. The first lasts ${ms(p.life)} and the eighth lasts about ${Math.round((1000 * p.life) / 2.33)} ms.`,
+    ),
+  mtWood: (p) =>
+    eq(
+      'Rebound pitch',
+      T`f_i=${p.hz}(1+0.042i)`,
+      T`i\in\{0,1\},\quad \tau=${p.gap}\,\mathrm{s}`,
+      `A second knock lands ${ms(p.gap)} later and 4.2% higher. Each knock has three modes at 1, 2.68 and 4.64 times its base frequency.`,
+    ),
+  mtDroplet: (p) =>
+    eq(
+      'Returning droplets',
+      T`A_i=${p.returnLevel}^{i}`,
+      T`\tau_i=${p.gap}\cdot[0,1,2.44]_i`,
+      'For drops 0, 1 and 2, the multiplier A sets the level and the delay sets the start time in seconds. Each pitch bends upward.',
+    ),
+  mtGust: (p) =>
+    eq(
+      'Moving wind filter',
+      T`f_c=${p.hz}[1+(${p.sweep}-1)A]D`,
+      T`f_2=2.17f_c`,
+      'A is the gust envelope and D is a slow noise signal centered on 1. The two filter bands follow the same gust.',
+    ),
+  mtRain: (p) =>
+    eq(
+      'Rain resonators',
+      T`f_k=${p.hz}\,r_kD(t)`,
+      T`r_k\in\{1,1.32,1.91,2.77\}`,
+      `Each of four bands rings for ${ms(p.ring)} per strike. D is stepped noise centered on 1 with amplitude 0.28.`,
+    ),
+  mtStone: (p) =>
+    eq(
+      'Rebound amplitude',
+      T`A_i=${p.roll}^{i}`,
+      T`i=0,\ldots,6`,
+      `Each of seven bounces keeps ${fmt(100 * p.roll)}% of the previous envelope peak. The first gap is ${ms(p.gap)} and the gaps shorten.`,
+    ),
+  mtIce: (p) =>
+    eq(
+      'Ice partials',
+      T`T_i=\frac{${p.life}}{1+0.45i}`,
+      T`A_i=\frac{0.6}{1+0.5i}`,
+      'The five partials start 7 ms apart. As the index increases from 0 to 4, each envelope has a shorter decay and a lower peak.',
+    ),
+  mtFiber: (p) =>
+    eq(
+      'Fabric noise bands',
+      T`f_1=${p.hz}\,(1+0.4N)`,
+      T`f_2=0.31f_1`,
+      'N is a smoothly interpolated 8 Hz noise signal. The high band filters white noise and the lower band filters pink noise.',
+    ),
+  mtMass: (p) =>
+    eq(
+      'Impact pitch',
+      T`f(t)=${ramp(fmt(2.73 * p.hz), p.hz)}`,
+      T`u=t/${fmt(p.rise * 2.5)},\quad 0\le u\le1`,
+      `The first pitch drop takes ${ms(p.rise * 2.5)}. The pitch then sinks toward ${hz(p.hz * 0.79)} under filtered brown noise.`,
+    ),
+  mtPot: (p) =>
+    eq(
+      'Ceramic modes',
+      T`f_i=${p.hz}\,r_i`,
+      T`r_i\in\{2.19,3.18,4.07,6.53\}`,
+      `The cavity rings at ${hz(p.hz)}. The shell adds four higher modes, each with a different decay time.`,
+    ),
+  mtGrains: (p) =>
+    eq(
+      'Grain motion',
+      T`f_c(t)=${p.hz}\,[1+M_i(t)]`,
+      T`M_i=0.59+0.41\sin(2\pi\,${p.rate}\,t+0.11i)`,
+      'The same oscillator moves the filter and changes the level of the grains. The channels use indices 0 and 1.',
+    ),
+  mtRubber: (p) =>
+    eq(
+      'Rubber slip',
+      T`f(t)=A(t)[1+0.18N(t)]`,
+      T`A:\quad ${p.hz}\to ${fmt(p.hz * p.bend)}\to ${fmt(p.hz * 0.75)}\;\mathrm{Hz}`,
+      `A is the pitch envelope. Interpolated noise N at ${hz(p.skip)} makes the squeak slip around that curve.`,
+    ),
+  keyTine: (p) =>
+    eq(
+      'Phase modulation',
+      T`s(t)=\sin\!\big(\theta+I(t)\sin(${p.motion}\theta)\big)`,
+      T`I(t)=${p.color}\cdot 0.01^{\min(t/${fmt(p.life * 0.54)},1)}`,
+      `The main oscillator runs at ${hz(p.freq)}. Its phase θ is 2πft. As the modulation depth I fades, the bright attack softens. A quieter tone at 2.001 times the pitch rings alongside it.`,
+    ),
+  keyString: (p) =>
+    eq(
+      'String delay',
+      T`\tau=\frac{1}{f}\approx ${fmt(1000 / p.freq)}\,\mathrm{ms}`,
+      T`T_{60}=1.4\cdot ${p.life}\,\mathrm{s}`,
+      `A noise burst enters a feedback delay. The delay sets the pitch to ${hz(p.freq)} and the decay time sets how long the string rings.`,
+    ),
+  keyBell: (p) =>
+    eq(
+      'Bell frequencies',
+      T`f_i=f\,r_i`,
+      T`r_i\in\{1,${p.color},${p.motion}\}`,
+      `Three oscillators ring at ${hz(p.freq)}, ${hz(p.freq * p.color)} and ${hz(p.freq * p.motion)}. The third has its own decay.`,
+    ),
+  keyBar: (p) =>
+    eq(
+      'Mallet overtone',
+      T`s_2=0.61\,A(t)\sin(${p.color}\theta)`,
+      T`A(t)=10^{-4\min(t/${p.motion},1)}`,
+      `The overtone sits at ${hz(p.freq * p.color)}. Its level falls by 80 dB in ${ms(p.motion)}. Here θ is the phase of the fundamental, 2πft.`,
+    ),
+  keySub: (p) =>
+    eq(
+      'Bass saturation',
+      T`s=\tanh\!\big(${p.color}\sin(\theta+I\sin\theta)\big)`,
+      T`I=${ramp(p.motion, 0.09)},\quad u=\min(t/0.32,1)`,
+      `The carrier and modulator share the same phase θ = 2πft at ${hz(p.freq)}. The tanh curve rounds the peaks before a second harmonic is added.`,
+    ),
+  keyPulse: (p) =>
+    eq(
+      'Low-pass cutoff',
+      T`f_c(t)=f\,${ramp(p.motion, 1.5)}`,
+      over(0.56 * p.life),
+      `The cutoff falls from ${hz(p.freq * p.motion)} to ${hz(p.freq * 1.5)}. It filters a pulse and a detuned sawtooth.`,
+    ),
+  keySaw: (p) =>
+    eq(
+      'Unison detuning',
+      T`f_{\pm}=f(1\pm ${p.color})`,
+      T`f\approx ${fmt(p.freq)}\,\mathrm{Hz}`,
+      `Two saws at ${hz(p.freq * (1 - p.color))} and ${hz(p.freq * (1 + p.color))} flank the center saw. Their phase differences make the tone pulse.`,
+    ),
+  keyChip: (p) =>
+    eq(
+      'Pulse width',
+      T`T_{\mathrm{on}}=\frac{${p.color}}{f}`,
+      T`f_{\triangle}=2f\approx ${fmt(p.freq * 2)}\,\mathrm{Hz}`,
+      `The pulse stays high for ${fmt(100 * p.color)}% of each cycle. A triangle wave one octave above it adds the second voice.`,
+    ),
+  keyChoir: (p) =>
+    eq(
+      'Vocal vibrato',
+      T`f(t)=f_0[1+0.0038\sin(2\pi\,5.2t)]`,
+      T`F_1=${p.color}\,\mathrm{Hz},\quad F_2=${p.motion}\,\mathrm{Hz}`,
+      `The pitch oscillates around ${hz(p.freq)}. Two fixed resonances shape the vowel as the pitch moves.`,
+    ),
+  keyPipe: (p) =>
+    eq(
+      'Flute vibrato',
+      T`f(t)=f_0[1+0.004\sin(2\pi\,${p.motion}\,t)]`,
+      T`f_0\approx ${fmt(p.freq)}\,\mathrm{Hz}`,
+      `The pitch swings by 0.4% at ${hz(p.motion)}. A harmonic follows at twice the instantaneous frequency.`,
+    ),
+  keyReed: (p) =>
+    eq(
+      'Reed vibrato',
+      T`f(t)=f_0[1+0.0031\sin(2\pi\,4.94t)]`,
+      T`f_c=${p.motion}\,f_0`,
+      `Both voices share a slight pitch oscillation. Only the pulse passes through the low-pass filter at ${hz(p.freq * p.motion)}.`,
+    ),
+  keyBrass: (p) =>
+    eq(
+      'Pitch attack',
+      T`f(t)=f_0\cdot0.972^{1-u}`,
+      over(0.082),
+      `The saw and triangle waves start 2.8% flat and reach ${hz(p.freq)} after 82 ms.`,
+    ),
+  keyOrgan: (p) =>
+    eq(
+      'Organ harmonics',
+      T`s(t)=\sum_{n=1}^{4}a_n\sin(n\theta)`,
+      T`a=[1,${p.color},${p.motion},${fmt(p.color * p.motion)}]`,
+      `With θ = 2πft and f = ${hz(p.freq)}, four sine tones form the organ voice. A 5.8 Hz tremolo modulates the sum.`,
+    ),
+  keyBowed: (p) =>
+    eq(
+      'Bowed vibrato',
+      T`f(t)=f_0[1+0.0042\sin(2\pi\,${p.motion}\,t)]`,
+      T`r_i\in\{1,1.0025,0.998\}`,
+      `Three detuned saws follow the vibrato at ${hz(p.motion)}. Each frequency is f(t) times its ratio.`,
+    ),
+  keyCloud: (p) =>
+    eq(
+      'Pad cutoff',
+      T`f_c=f[3+${p.color}\max(0,\sin\theta)]`,
+      T`\theta=2\pi\cdot 0.44t/${p.life}`,
+      `Four saws pass through the same filter. Its cutoff opens from ${hz(p.freq * 3)} to ${hz(p.freq * (3 + p.color))} during the note.`,
+    ),
+  keyOrbit: (p) =>
+    eq(
+      'Nested phase modulation',
+      T`s=\sin[\theta+I(t)\sin(${p.color}\theta+\psi)]`,
+      T`\psi=0.51\sin(\theta/2)`,
+      `Here θ = 2πft. A half-frequency sine shifts the inner oscillator. The modulation depth I falls exponentially from ${p.motion} to ${fmt(0.07 * p.motion)} over ${p.life} s.`,
+    ),
+};
+
+export function equation(item) {
+  const { patch, params, type, bpm } = item;
+  if (type === 'rhythm' && Object.hasOwn(sw, patch)) {
+    const swing = sw[patch];
+    return eq(
+      'Step timing',
+      T`t_j=\frac{60}{${bpm}}\left(\frac{j}{4}${swing ? T`+${swing}(j\bmod 2)` : ''}\right)`,
+      T`A_j=\frac{v_j}{9}\,g,\quad j=0,\ldots,15`,
+      `Within a bar, each sixteenth lasts ${ms(15 / bpm)}. ${swing ? 'Odd steps start ' + ms((swing * 60) / bpm) + ' late.' : 'All steps are evenly spaced.'} Velocity v sets the level. The gain g is 0.8 for kick, 0.43 for snare and 0.19 for hats.`,
+    );
+  }
+  const result = voices[patch]?.(params);
+  if (!result) throw Error('Missing equation for ' + item.id);
+  if (type === 'note') {
+    return eq(
+      'Equal temperament',
+      T`f_n=440\cdot2^{(n-69)/12}`,
+      T`f_{${item.midi}}\approx ${fmt(params.freq)}\,\mathrm{Hz}`,
+      `MIDI note ${item.midi} sets the base pitch of ${item.name}. The modulator runs at ${hz(params.motion * params.freq)}. Raising the MIDI number by twelve doubles both frequencies.`,
+    );
+  }
+  return result;
+}
+
+export function excerpt(item, file) {
+  const name = '\\' + item.patch;
+  let from, to;
+  if (item.type === 'rhythm') {
+    from = file.indexOf('rhythm.(' + name + ',');
+    to = file.indexOf(']);', from) + 3;
+    return (
+      file.slice(file.indexOf('rhythm ='), file.indexOf('rhythm.(')).trim() +
+      '\n\n' +
+      file.slice(from, to)
+    );
+  }
+  if (item.type === 'instrument' || item.type === 'note') {
+    from = file.indexOf('bank.(' + name + ',');
+    to = file.indexOf('},[', from);
+    const fn = file.slice(file.indexOf('{', from), to + 1);
+    const values = ['freq', 'color', 'motion', 'life']
+      .map((k) => item.params[k])
+      .join(', ');
+    return fn + '.value(' + values + ');';
+  }
+  from = file.indexOf('defs.(SynthDef(' + name + ',');
+  to = file.indexOf('}));', from) + 4;
+  if (from < 0 || to <= from) throw Error('Missing definition ' + name);
+  const helper =
+    item.group === 'Materials'
+      ? file.slice(file.indexOf('var finish'), file.indexOf('defs.(')).trim() +
+        '\n\n'
+      : '';
+  const preset = file
+    .split('\n')
+    .find((line) => line.includes('"' + item.id + '"'));
+  return helper + file.slice(from, to) + '\n\n' + preset;
+}

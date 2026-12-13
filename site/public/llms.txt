@@ -1,0 +1,11 @@
+# Sound of Math
+
+A procedural audio library with 48 kHz stereo 24-bit WAV files and SuperCollider source. The original sounds and code are available under CC0 1.0. Public routes are read-only. Resolve relative links against the same origin as this file.
+
+- /openapi.json describes the search and lookup endpoints.
+- /api/sounds?q=click&type=sfx&maxDuration=0.5&limit=5 returns short clicks.
+- /api/sounds/inst-velvet returns a preset and its WAV and source URLs, plus a selected synthesis equation in LaTeX.
+- /catalog.json lists all recordings with waveform previews.
+- Open "Agent access" on the home page for local MCP configuration.
+
+Times use seconds. Align peakTime with an edit by placing the start at targetTime minus peakTime. Compare sha256 to the downloaded bytes. The five rhythm files have release tails. Trim to 16 beats at their recorded bpm when looping.
